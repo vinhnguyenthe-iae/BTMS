@@ -1,0 +1,150 @@
+[DOCUMENT]
+TITLE: BTMS System Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+One section per logical block from Practical 2. At least five requirements per block, at least one "If ... then" requirement, and one interface requirement for every outgoing flow in the logical IBD. IDs: FN-SYS-nnn. Every SYS requirement has at least one STK or SYS parent.
+<<<
+
+[[SECTION]]
+UID: BTMS-SYS-100
+TITLE: Cooldown
+
+[REQUIREMENT]
+UID: BTMS-SYS-101
+TITLE: CoolingReq
+STATEMENT: >>>
+Send out CoolingReq
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-SYS-102
+TITLE: TempReq
+STATEMENT: >>>
+Request the BattTemp
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-SYS-200
+TITLE: Heatup
+
+[REQUIREMENT]
+UID: BTMS-SYS-201
+TITLE: HeatReq
+STATEMENT: >>>
+Send out HeatingReq
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-SYS-202
+TITLE: TempReq
+STATEMENT: >>>
+Request BattTemp
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-SYS-300
+TITLE: Thermal Runaways
+
+[REQUIREMENT]
+UID: BTMS-SYS-301
+TITLE: Check thermal change rate
+STATEMENT: >>>
+Send out TempRateReq
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-SYS-302
+TITLE: Shutdown
+STATEMENT: >>>
+Send out ShutdownReq
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-SYS-303
+TITLE: Thermal runaways logic
+STATEMENT: >>>
+When [dBatteryTemp/dt > 1°C/s], call ShutdownRequest.
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-SYS-400
+TITLE: Keep Battery Temerature
+
+[REQUIREMENT]
+UID: BTMS-SYS-401
+TITLE: Cooling
+STATEMENT: >>>
+The system shall request CoolingRequest when BatteryTemp >= T_max.
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-SYS-402
+TITLE: Heating
+STATEMENT: >>>
+The system shall request HeatingRequest when BatteryTemp <= T_min.
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-SYS-500
+TITLE: Temperature Check
+
+[REQUIREMENT]
+UID: BTMS-SYS-501
+TITLE: TempCheck
+STATEMENT: >>>
+The system shall monitor the temperature with frequency of 100Hz.
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]

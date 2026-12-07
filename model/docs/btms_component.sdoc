@@ -1,0 +1,168 @@
+[DOCUMENT]
+TITLE: BTMS Component Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+One section per physical component from Practical 2. At least three requirements per component, covering only what the physical design adds. IDs: FN-SW-nnn or FN-HW-nnn. Every requirement has at least one SYS parent.
+<<<
+
+[[SECTION]]
+UID: BTMS-HW-100
+TITLE: Pump
+
+[REQUIREMENT]
+UID: BTMS-HW-101
+TITLE: Flow rate
+STATEMENT: >>>
+Average flow rate must be 10cc/s
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-HW-200
+TITLE: Thermal sensor
+
+[REQUIREMENT]
+UID: BTMS-HW-201
+TITLE: Noise level
+STATEMENT: >>>
+Standard deviation of the sensor must be lower than 3 Celcius degree.
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-HW-300
+TITLE: Radiator
+
+[[SECTION]]
+UID: BTMS-HW-310
+TITLE: Cooling fan
+
+[REQUIREMENT]
+UID: BTMS-HW-311
+TITLE: Size
+STATEMENT: >>>
+Diameter must be lower than 50cm. Operating speed must be between 1000rpm to 3000rpm.
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[REQUIREMENT]
+UID: BTMS-HW-301
+TITLE: Heat exchange rate
+STATEMENT: >>>
+Average heat exchange rate must be higher than 100J/s
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-HW-400
+TITLE: Tank
+
+[REQUIREMENT]
+UID: BTMS-HW-401
+TITLE: Volume
+STATEMENT: >>>
+Volume must be between 5l to 5.1l.
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-HW-500
+TITLE: Battery
+
+[REQUIREMENT]
+UID: BTMS-HW-501
+TITLE: Operating temperature range
+STATEMENT: >>>
+Operating temperature range between 20 to 30 degree Celcius.
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Analysis
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-HW-600
+TITLE: ECU
+
+[REQUIREMENT]
+UID: BTMS-HW-601
+TITLE: Memorysize
+STATEMENT: >>>
+RAM must be 1GB.
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Analysis
+
+[REQUIREMENT]
+UID: BTMS-HW-502
+TITLE: Processing frequency
+STATEMENT: >>>
+Processing frequency must be higher than 2GHz.
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Analysis
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-HW-700
+TITLE: Display
+
+[REQUIREMENT]
+UID: BTMS-SYS-701
+TITLE: Displaying
+STATEMENT: >>>
+UI for displaying battery information.
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-SYS-702
+TITLE: Warning
+STATEMENT: >>>
+UI for warning thermal runaways
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]

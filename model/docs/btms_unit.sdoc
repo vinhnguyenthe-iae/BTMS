@@ -1,0 +1,15 @@
+[DOCUMENT]
+TITLE: BTMS Unit Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+Vertical slice only: at least two unit requirements below one SW requirement. IDs: FN-UNIT-nnn. Every unit requirement has an SW parent.
+<<<
+
+[[SECTION]]
+TITLE: Software unit 1 (rename)
+
+[[/SECTION]]

@@ -1,0 +1,161 @@
+[DOCUMENT]
+TITLE: BTMS Stakeholder Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+One section per stakeholder from Practical 1. Every stakeholder has at least one requirement, primary stakeholders at least five. IDs: FN-STK-nnn. STK requirements have no parent.
+<<<
+
+[[SECTION]]
+UID: BTMS-STK-100
+TITLE: Driver
+
+[REQUIREMENT]
+UID: BTMS-STK-101
+TITLE: Driver
+STATEMENT: >>>
+Battery in safe temperature
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-102
+TITLE: Driver
+STATEMENT: >>>
+Display battery information
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-103
+TITLE: Driver
+STATEMENT: >>>
+Fast charging
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-104
+TITLE: Thermal runaways
+STATEMENT: >>>
+Warning in case of thermal runaways, shut down battery system
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-105
+TITLE: Estimate driving range
+STATEMENT: >>>
+Estimated displayed driving range
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-STK-002
+TITLE: Service technician
+
+[REQUIREMENT]
+UID: BTMS-STK-201
+TITLE: Service
+STATEMENT: >>>
+Diagnostics logs
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-202
+TITLE: Service
+STATEMENT: >>>
+Easy maintenance
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-STK-003
+TITLE: Charging station operator
+
+[REQUIREMENT]
+UID: BTMS-STK-301
+TITLE: Cooling when charging
+STATEMENT: >>>
+Keep safe temperature when charging
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-302
+TITLE: Thermal runaways when charging
+STATEMENT: >>>
+Shutdown charging when the battery temperature goes up
+<<<
+RATIONALE: >>>
+TBD
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-STK-004
+TITLE: Vehicle Authorities
+
+[REQUIREMENT]
+UID: BTMS-STK-401
+TITLE: Thermal safety
+STATEMENT: >>>
+Compliance with thermal safety standard
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: BTMS-STK-005
+TITLE: Battery Team (OEM Internal)
+
+[REQUIREMENT]
+UID: BTMS-STK-501
+TITLE: Battery information
+STATEMENT: >>>
+Provide batt. temp., SOC, SOH, SOF, etc
+<<<
+RATIONALE: >>>
+TBC
+<<<
+VERIFICATION: Analysis
+
+[[/SECTION]]
