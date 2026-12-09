@@ -1,0 +1,81 @@
+[DOCUMENT]
+TITLE: BTMS Unit Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+Vertical slice: thermal runaway shutdown (BTMS-STK-106 → BTMS-SYS-303 → BTMS-SW-001 / BTMS-SW-003). Each unit requirement names the function, its inputs and its outputs so that a pytest test can be written from it. IDs: BTMS-UNIT-nnn. Every unit requirement has an SW parent.
+<<<
+
+[[SECTION]]
+TITLE: temp_rate
+
+[REQUIREMENT]
+UID: BTMS-UNIT-001
+TITLE: Rise rate calculation
+STATEMENT: >>>
+temp_rate(samples) shall return (samples[-1] − samples[0]) / ((len(samples) − 1) × 0.01) in °C/s for a list of 2 to 101 module temperatures in °C sampled every 10 ms.
+<<<
+RATIONALE: >>>
+Implements the 1 s rate-of-rise window of BTMS-SYS-301 (101 samples at 100 Hz).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SW-001
+
+[REQUIREMENT]
+UID: BTMS-UNIT-002
+TITLE: Too few samples
+STATEMENT: >>>
+If samples contains fewer than 2 values, then temp_rate(samples) shall raise ValueError.
+<<<
+RATIONALE: >>>
+A rate cannot be computed from a single value; an exception makes the fault visible instead of returning a wrong rate.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SW-001
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: is_thermal_runaway
+
+[REQUIREMENT]
+UID: BTMS-UNIT-003
+TITLE: Runaway decision
+STATEMENT: >>>
+is_thermal_runaway(max_temp, rate) shall return True if max_temp > 80.0 or rate > 1.0, and False otherwise.
+<<<
+RATIONALE: >>>
+Thresholds from BTMS-SYS-303 (1 °C/s) and BTMS-SYS-304 (80 °C).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SW-001
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: update_shutdown_request
+
+[REQUIREMENT]
+UID: BTMS-UNIT-004
+TITLE: Latched shutdown request
+STATEMENT: >>>
+update_shutdown_request(runaway, latched, reset) shall return True if runaway is True, return False if runaway is False and reset is True, and return latched otherwise.
+<<<
+RATIONALE: >>>
+Implements the latch of BTMS-SW-003; a detected runaway always wins over a reset.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SW-003
+
+[[/SECTION]]

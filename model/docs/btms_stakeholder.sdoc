@@ -1,0 +1,270 @@
+[DOCUMENT]
+TITLE: BTMS Stakeholder Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+Stakeholder requirements, one section per stakeholder from Practical 1 (and the actors in package 1 of the Gaphor model). Primary stakeholders: Driver and Service technician. IDs: BTMS-STK-nnn. STK requirements have no parent.
+<<<
+
+[[SECTION]]
+TITLE: Driver
+
+[REQUIREMENT]
+UID: BTMS-STK-101
+TITLE: Battery in safe temperature range
+STATEMENT: >>>
+As a driver, I want the battery kept within its safe temperature range in all driving situations, so that the battery is not damaged and the vehicle stays available.
+<<<
+RATIONALE: >>>
+Prac1 need of the driver: battery in safe temperature range; use cases Battery discharging and Battery in hot operation.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-102
+TITLE: Battery information on display
+STATEMENT: >>>
+As a driver, I want to see the battery temperature state on the instrument display, so that I know whether the battery is ready for driving and fast charging.
+<<<
+RATIONALE: >>>
+Prac1 need of the driver: battery information. The driver judges it by looking at the display during a test drive.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-103
+TITLE: Fast charging
+STATEMENT: >>>
+As a driver, I want the battery kept at a temperature that allows full DC charging power, so that fast charging takes as little time as possible.
+<<<
+RATIONALE: >>>
+Prac1 need of the driver: fast charging; use case Battery charging (optimal temperature for maximum charging speed).
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-104
+TITLE: Thermal runaway warning
+STATEMENT: >>>
+As a driver, I want to be warned immediately when the battery overheats or a thermal runaway starts, so that I can stop and leave the vehicle in time.
+<<<
+RATIONALE: >>>
+Prac1 use case Battery overheat (warning). Split from the former combined warning-and-shutdown requirement so that each need is singular.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-105
+TITLE: Driving range
+STATEMENT: >>>
+As a driver, I want the thermal management to use as little battery energy as possible, so that my driving range stays as long as possible.
+<<<
+RATIONALE: >>>
+Prac1 need of the driver: maximum driving range (use case Battery discharging). Replaces the former statement 'Estimated displayed driving range', which is a range-estimation function outside the BTMS.
+<<<
+VERIFICATION: Analysis
+
+[REQUIREMENT]
+UID: BTMS-STK-106
+TITLE: High-voltage shutdown on thermal runaway
+STATEMENT: >>>
+As a driver, I want the high-voltage battery disconnected when a thermal runaway is detected, so that the risk of fire and electric shock is minimised.
+<<<
+RATIONALE: >>>
+Prac1 use case Battery overheat (shut down HV system). Second half of the former BTMS-STK-104.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-107
+TITLE: Winter operation
+STATEMENT: >>>
+As a driver, I want the battery warmed up in cold weather, so that the vehicle delivers full power and charges normally in winter.
+<<<
+RATIONALE: >>>
+Prac1 use case Battery in winter operation (self heating); use case Winter operation in the Gaphor model.
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Service technician
+
+[REQUIREMENT]
+UID: BTMS-STK-201
+TITLE: Fault log
+STATEMENT: >>>
+As a service technician, I want to read the BTMS faults of the last two weeks, so that I can trace intermittent faults.
+<<<
+RATIONALE: >>>
+User story from Lecture 11: error log for the last 2 weeks, each error stored with about 1 kB.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-202
+TITLE: Coolant level check
+STATEMENT: >>>
+As a service technician, I want to check the coolant level without removing any vehicle parts, so that routine maintenance is quick.
+<<<
+RATIONALE: >>>
+Prac1 need: easy maintenance; use case Maintenance (coolant level).
+<<<
+VERIFICATION: Inspection
+
+[REQUIREMENT]
+UID: BTMS-STK-203
+TITLE: Diagnostic trouble codes
+STATEMENT: >>>
+As a service technician, I want BTMS faults reported as diagnostic trouble codes on my diagnostic tester, so that I can find the faulty component.
+<<<
+RATIONALE: >>>
+Prac1 use cases Faulty operation and Maintenance (DTCs).
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-204
+TITLE: Test mode
+STATEMENT: >>>
+As a service technician, I want to run the coolant pump and the cooling fan from my diagnostic tester, so that I can check them in the workshop.
+<<<
+RATIONALE: >>>
+Prac1 use case Maintenance (test mode).
+<<<
+VERIFICATION: Demonstration
+
+[REQUIREMENT]
+UID: BTMS-STK-205
+TITLE: Live values
+STATEMENT: >>>
+As a service technician, I want to read live module temperatures, pump speed and fan speed on my diagnostic tester, so that I can check that the system works.
+<<<
+RATIONALE: >>>
+Prac1 need of the service technician: battery information.
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Charging station operator
+
+[REQUIREMENT]
+UID: BTMS-STK-301
+TITLE: Cooling while charging
+STATEMENT: >>>
+As a charging station operator, I want vehicles to keep their battery in the safe temperature range while charging, so that charging sessions are not aborted.
+<<<
+RATIONALE: >>>
+Prac1 need of the charging station operator: good cooling, fast charging.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-302
+TITLE: Stop charging on overheating
+STATEMENT: >>>
+As a charging station operator, I want a vehicle to stop the charging session when its battery overheats, so that no fire starts at my station.
+<<<
+RATIONALE: >>>
+Prac1 need of the charging station operator: no overheating, stopping.
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Vehicle safety authorities
+
+[REQUIREMENT]
+UID: BTMS-STK-401
+TITLE: Type approval
+STATEMENT: >>>
+As a vehicle safety authority, I want the battery thermal protection to comply with UN ECE R100, so that the vehicle can be type-approved.
+<<<
+RATIONALE: >>>
+Prac1 need: compliance with thermal safety standard, battery safety test, fire protection. UN ECE R100 covers the safety of the electric power train including thermal propagation.
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Battery design team (OEM internal)
+
+[REQUIREMENT]
+UID: BTMS-STK-501
+TITLE: Thermal data on vehicle network
+STATEMENT: >>>
+As the battery design team, I want the battery temperatures and the cooling state available on the vehicle network, so that other functions and our analyses can use them.
+<<<
+RATIONALE: >>>
+Prac1 need of the battery engineering team; actor Battery Design Team (OEM) in the Gaphor model. SOC, SOH and SOF are provided by the battery management system, not by the BTMS.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-502
+TITLE: Uniform cell temperature
+STATEMENT: >>>
+As the battery design team, I want the temperature difference between the battery modules kept small, so that all cells age evenly.
+<<<
+RATIONALE: >>>
+Prac1 need of the battery engineering team: uniform, proper cell temperature.
+<<<
+VERIFICATION: Test
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Coolant supplier
+
+[REQUIREMENT]
+UID: BTMS-STK-601
+TITLE: Coolant specification
+STATEMENT: >>>
+As the coolant supplier, I want the coolant type and its operating temperature range specified, so that I can deliver a compatible coolant.
+<<<
+RATIONALE: >>>
+Prac1 need: compatible coolant characteristics; Lecture 11 user story of the coolant provider.
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Thermal sensor supplier
+
+[REQUIREMENT]
+UID: BTMS-STK-701
+TITLE: Sensor specification
+STATEMENT: >>>
+As the thermal sensor supplier, I want the measurement range, accuracy and noise of the sensor specified, so that I can offer a suitable sensor.
+<<<
+RATIONALE: >>>
+Prac1 need: operating condition, signal characteristics, specification.
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Pump supplier
+
+[REQUIREMENT]
+UID: BTMS-STK-801
+TITLE: Pump specification
+STATEMENT: >>>
+As the pump supplier, I want the required flow rate, pressure and response time specified, so that I can offer a suitable pump.
+<<<
+RATIONALE: >>>
+Prac1 need: defined flow rate, pressure, power, lifetime; Lecture 11 user story of the battery manufacturer.
+<<<
+VERIFICATION: Inspection
+
+[[/SECTION]]

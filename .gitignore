@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# StrictDoc
+output/
+
+# sdoc2gaphor
+sdoc2gaphor_backups/
+sdoc2gaphor.log
+
+# local backups
+model/backup_*/

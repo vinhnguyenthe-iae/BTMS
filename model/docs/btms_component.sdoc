@@ -1,0 +1,606 @@
+[DOCUMENT]
+TITLE: BTMS Component Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+Component requirements, one section per physical component of the BDD in package 3. Only what the physical design adds: timing budget shares, how flows are carried, environment, safety. IDs: BTMS-SW-nnn or BTMS-HW-nnn. Every requirement has at least one SYS parent.
+<<<
+
+[[SECTION]]
+TITLE: Coolant pump
+
+[REQUIREMENT]
+UID: BTMS-HW-101
+TITLE: Flow rate
+STATEMENT: >>>
+The coolant pump shall deliver at least 12 l/min against a circuit pressure drop of 0.5 bar.
+<<<
+RATIONALE: >>>
+Changed from 10 cc/s (0.6 l/min), which is far too low to remove the heat of fast charging. 12 l/min is typical for a liquid-cooled pack of this size; to be confirmed by the group.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-101
+- TYPE: Parent
+  VALUE: BTMS-STK-801
+
+[REQUIREMENT]
+UID: BTMS-HW-102
+TITLE: Response time
+STATEMENT: >>>
+The coolant pump shall reach a newly commanded flow within 700 ms.
+<<<
+RATIONALE: >>>
+Pump share of the 1 s budget of BTMS-SYS-101 (100 ms command cycle, 700 ms pump, 200 ms margin).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-101
+- TYPE: Parent
+  VALUE: BTMS-STK-801
+
+[REQUIREMENT]
+UID: BTMS-HW-103
+TITLE: PWM command
+STATEMENT: >>>
+The coolant pump shall accept PumpCommand as a PWM signal whose duty cycle from 10 % to 90 % maps linearly to 0 to 12 l/min.
+<<<
+RATIONALE: >>>
+Carries the flow PumpCommand ('control signal' in the IBD); duty cycles outside 10 % to 90 % are reserved for fault detection.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-103
+
+[REQUIREMENT]
+UID: BTMS-HW-104
+TITLE: Fail-safe on lost command
+STATEMENT: >>>
+If the PWM duty cycle is below 5 % or above 95 % for more than 1 s, then the coolant pump shall run at maximum flow.
+<<<
+RATIONALE: >>>
+A broken command line must not stop cooling; same safe state as BTMS-SYS-406.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-406
+
+[REQUIREMENT]
+UID: BTMS-HW-105
+TITLE: Speed feedback
+STATEMENT: >>>
+The coolant pump shall report its speed to the ECU every 100 ms.
+<<<
+RATIONALE: >>>
+Needed for the pump fault detection of BTMS-SYS-105.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-105
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Thermal sensor
+
+[REQUIREMENT]
+UID: BTMS-HW-201
+TITLE: Noise level
+STATEMENT: >>>
+The thermal sensor shall have a measurement noise with a standard deviation of at most 0.1 °C.
+<<<
+RATIONALE: >>>
+Changed from 3 °C: with 3 °C noise neither the ±1 °C accuracy of BTMS-SYS-502 nor a 1 °C/s rate detection over 1 s (BTMS-SYS-301) is possible.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-502
+- TYPE: Parent
+  VALUE: BTMS-SYS-301
+- TYPE: Parent
+  VALUE: BTMS-STK-701
+
+[REQUIREMENT]
+UID: BTMS-HW-202
+TITLE: Range and accuracy
+STATEMENT: >>>
+The thermal sensor shall measure from −40 °C to 125 °C with an error of at most ±0.5 °C.
+<<<
+RATIONALE: >>>
+Half of the system error budget of BTMS-SYS-502; the other half is left for the ECU's analogue input.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-502
+- TYPE: Parent
+  VALUE: BTMS-STK-701
+
+[REQUIREMENT]
+UID: BTMS-HW-203
+TITLE: Sample rate and latency
+STATEMENT: >>>
+The thermal sensor shall provide a new reading to the ECU every 10 ms with a latency of at most 10 ms.
+<<<
+RATIONALE: >>>
+Sensor share of the 300 ms budget of BTMS-SYS-303 and BTMS-SYS-304: 10 ms.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-501
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[REQUIREMENT]
+UID: BTMS-HW-204
+TITLE: Wire break detection
+STATEMENT: >>>
+If the thermal sensor is open-circuited or short-circuited, then its signal shall lie outside the range that corresponds to −40 °C to 125 °C.
+<<<
+RATIONALE: >>>
+Makes sensor faults detectable by BTMS-SYS-504.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-504
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Radiator
+
+[REQUIREMENT]
+UID: BTMS-HW-301
+TITLE: Heat rejection
+STATEMENT: >>>
+The radiator shall reject at least 3 kW of heat at a coolant flow of 12 l/min and a coolant-to-air temperature difference of 20 K.
+<<<
+RATIONALE: >>>
+Changed from 100 J/s, which is far below the heat loss of a battery during fast charging; 3 kW is an assumed value, to be confirmed by the group.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+- TYPE: Parent
+  VALUE: BTMS-SYS-101
+
+[REQUIREMENT]
+UID: BTMS-HW-302
+TITLE: Pressure resistance
+STATEMENT: >>>
+The radiator shall withstand a coolant pressure of 2 bar without leakage.
+<<<
+RATIONALE: >>>
+2 bar covers the pump pressure plus thermal expansion of the coolant with margin.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-101
+
+[REQUIREMENT]
+UID: BTMS-HW-303
+TITLE: Coolant compatibility
+STATEMENT: >>>
+The radiator shall be resistant to the coolant of BTMS-HW-403 for a vehicle lifetime of 15 years.
+<<<
+RATIONALE: >>>
+Corrosion would cause leakage and loss of cooling.
+<<<
+VERIFICATION: Analysis
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Cooling fan
+
+[REQUIREMENT]
+UID: BTMS-HW-311
+TITLE: Size
+STATEMENT: >>>
+The cooling fan shall have a diameter of at most 50 cm.
+<<<
+RATIONALE: >>>
+Package space in front of the radiator. Split from the former combined size-and-speed requirement.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-102
+
+[REQUIREMENT]
+UID: BTMS-HW-312
+TITLE: Speed range
+STATEMENT: >>>
+The cooling fan shall run at any commanded speed between 1000 rpm and 3000 rpm.
+<<<
+RATIONALE: >>>
+Speed range from the group's earlier requirement; carries FanCommand 0 % to 100 %.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-104
+
+[REQUIREMENT]
+UID: BTMS-HW-313
+TITLE: Response time
+STATEMENT: >>>
+The cooling fan shall reach a newly commanded speed within 3 s.
+<<<
+RATIONALE: >>>
+Air flow only needs to follow the slow battery temperature; 3 s is uncritical.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-102
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Coolant tank
+
+[REQUIREMENT]
+UID: BTMS-HW-401
+TITLE: Volume
+STATEMENT: >>>
+The coolant tank shall hold between 5.0 l and 5.1 l of coolant.
+<<<
+RATIONALE: >>>
+Group's value: enough for the circuit volume plus thermal expansion.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-101
+
+[REQUIREMENT]
+UID: BTMS-HW-402
+TITLE: Level marks
+STATEMENT: >>>
+The coolant tank shall be translucent with MIN and MAX marks that are visible when the bonnet is open.
+<<<
+RATIONALE: >>>
+Realises the coolant level check of BTMS-SYS-608 without a level sensor.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-608
+- TYPE: Parent
+  VALUE: BTMS-STK-202
+
+[REQUIREMENT]
+UID: BTMS-HW-403
+TITLE: Coolant type
+STATEMENT: >>>
+The coolant circuit shall be filled with a 50/50 water–glycol mixture with a freezing point at or below −35 °C.
+<<<
+RATIONALE: >>>
+Standard automotive coolant; −35 °C covers the −20 °C ambient of BTMS-SYS-001 with margin.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+- TYPE: Parent
+  VALUE: BTMS-STK-601
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Battery
+
+[REQUIREMENT]
+UID: BTMS-HW-501
+TITLE: Optimal operating temperature
+STATEMENT: >>>
+The battery cells shall deliver their full rated power at cell temperatures between 20 °C and 30 °C.
+<<<
+RATIONALE: >>>
+Optimal window from the cell data; used as the target window of BTMS-SYS-401 to BTMS-SYS-404.
+<<<
+VERIFICATION: Analysis
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+
+[REQUIREMENT]
+UID: BTMS-HW-503
+TITLE: Contactor opening time
+STATEMENT: >>>
+When the battery receives a valid ShutdownRequest, it shall open its main contactors within 100 ms.
+<<<
+RATIONALE: >>>
+Battery share of the 300 ms budget of BTMS-SYS-303 and BTMS-SYS-304: 100 ms.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[REQUIREMENT]
+UID: BTMS-HW-504
+TITLE: Self-heating
+STATEMENT: >>>
+When the battery receives HeatingCommand, it shall convert the commanded power of up to 5 kW into heat inside the cells.
+<<<
+RATIONALE: >>>
+Realises BTMS-SYS-201 and BTMS-SYS-203; assumes pulse self-heating because the physical model has no separate heater.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-201
+- TYPE: Parent
+  VALUE: BTMS-SYS-203
+
+[REQUIREMENT]
+UID: BTMS-HW-505
+TITLE: Sensor placement
+STATEMENT: >>>
+The battery shall carry at least one thermal sensor per module, mounted at the module's hottest point under load.
+<<<
+RATIONALE: >>>
+Needed for the module temperatures of BTMS-SYS-501 and the spread limit of BTMS-SYS-411.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-501
+- TYPE: Parent
+  VALUE: BTMS-SYS-411
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Controlling ECU
+
+[REQUIREMENT]
+UID: BTMS-HW-601
+TITLE: Fault memory size
+STATEMENT: >>>
+The ECU shall provide at least 16 MB of non-volatile memory for fault records.
+<<<
+RATIONALE: >>>
+16 000 records of 1 kB (Lecture 11) allow one fault every 76 s over 14 days (BTMS-SYS-602). Replaces 'RAM must be 1 GB', which had no derivation.
+<<<
+VERIFICATION: Analysis
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-602
+
+[REQUIREMENT]
+UID: BTMS-HW-602
+TITLE: Processing load
+STATEMENT: >>>
+The ECU shall execute the 10 ms BTMS task with a CPU load of at most 50 %.
+<<<
+RATIONALE: >>>
+Replaces 'processing frequency higher than 2 GHz' (former ID BTMS-HW-502, filed under the ECU). A load limit is verifiable and leaves room for later functions.
+<<<
+VERIFICATION: Analysis
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-301
+- TYPE: Parent
+  VALUE: BTMS-SYS-501
+
+[REQUIREMENT]
+UID: BTMS-HW-603
+TITLE: Supply voltage
+STATEMENT: >>>
+The ECU shall operate at supply voltages from 9 V to 16 V.
+<<<
+RATIONALE: >>>
+Usual 12 V vehicle electrical system range including cranking and charging.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+
+[REQUIREMENT]
+UID: BTMS-HW-604
+TITLE: Start-up time
+STATEMENT: >>>
+The ECU shall start temperature monitoring within 200 ms after power-up.
+<<<
+RATIONALE: >>>
+The battery must be monitored before the contactors close at vehicle start.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-501
+
+[REQUIREMENT]
+UID: BTMS-SW-001
+TITLE: Runaway detection time
+STATEMENT: >>>
+When the temperature of any module rises faster than 1 °C/s over 1 s or exceeds 80 °C, the BTMS software on the ECU shall set ShutdownRequest within 100 ms.
+<<<
+RATIONALE: >>>
+ECU share of the 300 ms budget of BTMS-SYS-303 and BTMS-SYS-304: 100 ms (10 ms sensor, 100 ms ECU, 10 ms CAN, 100 ms contactor, 80 ms margin).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[REQUIREMENT]
+UID: BTMS-SW-002
+TITLE: ShutdownRequest message
+STATEMENT: >>>
+The ECU shall send the ShutdownRequest message to the battery on CAN every 10 ms with an alive counter and a CRC checksum.
+<<<
+RATIONALE: >>>
+Carries the flow ShutdownRequest ('shutdown' in the IBD); transmission share of the 300 ms budget: 10 ms. Counter and checksum protect the safety-relevant signal.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-302
+
+[REQUIREMENT]
+UID: BTMS-SW-003
+TITLE: Shutdown latch
+STATEMENT: >>>
+The BTMS software shall keep ShutdownRequest set until a reset command from the diagnostic tester is received.
+<<<
+RATIONALE: >>>
+Software realisation of BTMS-SYS-310.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-310
+
+[REQUIREMENT]
+UID: BTMS-SW-004
+TITLE: PumpCommand output
+STATEMENT: >>>
+The ECU shall update the PWM duty cycle of PumpCommand every 100 ms.
+<<<
+RATIONALE: >>>
+Carries the flow PumpCommand as a PWM signal (see BTMS-HW-103).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-103
+
+[REQUIREMENT]
+UID: BTMS-SW-005
+TITLE: ThermalWarning message
+STATEMENT: >>>
+The ECU shall send the ThermalWarning message to the display on CAN every 100 ms with an alive counter and a CRC checksum.
+<<<
+RATIONALE: >>>
+Carries the flow ThermalWarning ('Warning' in the IBD).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-307
+
+[REQUIREMENT]
+UID: BTMS-SW-006
+TITLE: BatteryThermalStatus message
+STATEMENT: >>>
+The ECU shall send the BatteryThermalStatus message on CAN every 100 ms.
+<<<
+RATIONALE: >>>
+Carries the flow BatteryThermalStatus.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-606
+
+[REQUIREMENT]
+UID: BTMS-SW-007
+TITLE: Safety integrity
+STATEMENT: >>>
+The software that implements BTMS-SYS-303 and BTMS-SYS-304 shall be developed according to ISO 26262 ASIL C.
+<<<
+RATIONALE: >>>
+Assumed result of the hazard analysis (thermal runaway can lead to fire with occupants on board); to be confirmed by the group's HARA.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Display
+
+[REQUIREMENT]
+UID: BTMS-HW-701
+TITLE: Battery information
+STATEMENT: >>>
+The display shall show the module temperature state from BatteryThermalStatus within 500 ms of reception.
+<<<
+RATIONALE: >>>
+Former ID BTMS-SYS-701 (wrong level prefix). 500 ms is imperceptible for a slowly changing value.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-606
+- TYPE: Parent
+  VALUE: BTMS-STK-102
+
+[REQUIREMENT]
+UID: BTMS-HW-702
+TITLE: Runaway warning symbol
+STATEMENT: >>>
+When ThermalWarning is 'runaway', the display shall show a red battery warning symbol within 200 ms.
+<<<
+RATIONALE: >>>
+Former ID BTMS-SYS-702 (wrong level prefix). Display share of the 100 ms + 200 ms warning chain.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-305
+- TYPE: Parent
+  VALUE: BTMS-SYS-307
+
+[REQUIREMENT]
+UID: BTMS-HW-703
+TITLE: Runaway warning sound
+STATEMENT: >>>
+When ThermalWarning is 'runaway', the display shall sound an acoustic warning within 200 ms.
+<<<
+RATIONALE: >>>
+The driver may not look at the display; split from the symbol requirement to stay singular.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-305
+- TYPE: Parent
+  VALUE: BTMS-SYS-307
+
+[REQUIREMENT]
+UID: BTMS-HW-704
+TITLE: Other warnings
+STATEMENT: >>>
+When ThermalWarning is 'overtemperature' or 'monitoring lost', the display shall show a yellow battery warning symbol within 200 ms.
+<<<
+RATIONALE: >>>
+Less urgent than 'runaway', so yellow instead of red.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[[/SECTION]]

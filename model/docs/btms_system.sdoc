@@ -1,0 +1,750 @@
+[DOCUMENT]
+TITLE: BTMS System Requirements
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+System requirements, one section per logical block. Each block has at least five requirements, at least one 'If ... then' requirement and one interface requirement per outgoing flow. Technology-free. IDs: BTMS-SYS-nnn. Every SYS requirement has at least one STK or SYS parent.
+<<<
+
+[[SECTION]]
+TITLE: Temperature Check
+
+[TEXT]
+STATEMENT: >>>
+Job: measures the temperature of every battery module, checks it for plausibility and provides BatteryTemp. Outgoing flow: BatteryTemp.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-SYS-501
+TITLE: Temperature sampling
+STATEMENT: >>>
+The BTMS shall sample the temperature of every battery module at least every 10 ms.
+<<<
+RATIONALE: >>>
+100 Hz gives 100 samples in the 1 s window of the rate-of-rise detection (BTMS-SYS-301) and keeps the sampling share of the 300 ms shutdown budget at 10 ms.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+
+[REQUIREMENT]
+UID: BTMS-SYS-502
+TITLE: Temperature accuracy
+STATEMENT: >>>
+The BTMS shall determine each module temperature with an error of at most ±1 °C between −40 °C and 125 °C.
+<<<
+RATIONALE: >>>
+±1 °C keeps the 30 °C cooling threshold and the 80 °C runaway threshold meaningful; −40 °C to 125 °C covers cold start and thermal runaway onset.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+- TYPE: Parent
+  VALUE: BTMS-STK-401
+
+[REQUIREMENT]
+UID: BTMS-SYS-503
+TITLE: BatteryTemp interface
+STATEMENT: >>>
+The Temperature Check block shall send BatteryTemp (maximum, minimum and mean module temperature in °C, validity flag) to Keep Battery Temperature and Thermal Runaways every 10 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow BatteryTemp; rate equals the sampling rate of BTMS-SYS-501.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-501
+
+[REQUIREMENT]
+UID: BTMS-SYS-504
+TITLE: Implausible reading
+STATEMENT: >>>
+If a module temperature reading is outside −40 °C to 125 °C, then the Temperature Check block shall mark that reading invalid within 20 ms.
+<<<
+RATIONALE: >>>
+Readings outside the sensor range indicate an open or short circuit (see BTMS-HW-204); 20 ms equals two sampling cycles.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+
+[REQUIREMENT]
+UID: BTMS-SYS-505
+TITLE: Loss of temperature monitoring
+STATEMENT: >>>
+If more than one module temperature is invalid for longer than 500 ms, then the Temperature Check block shall set the BatteryTemp validity flag to invalid.
+<<<
+RATIONALE: >>>
+One failed sensor can be tolerated because neighbouring modules are thermally coupled; with two or more the battery is no longer observed reliably.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Keep Battery Temperature
+
+[TEXT]
+STATEMENT: >>>
+Job: compares BatteryTemp with the temperature thresholds and decides whether cooling or heating is needed. Outgoing flows: CoolingRequest, HeatingRequest.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-SYS-001
+TITLE: Operating temperature range
+STATEMENT: >>>
+While the vehicle is switched on, the BTMS shall keep all module temperatures between 10 °C and 35 °C at ambient temperatures from −20 °C to 40 °C.
+<<<
+RATIONALE: >>>
+Allowed band around the optimal 20 °C to 30 °C window of the cells (BTMS-HW-501). Existing model requirement BTMS-SYS-001, made measurable.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+
+[REQUIREMENT]
+UID: BTMS-SYS-401
+TITLE: Start cooling
+STATEMENT: >>>
+When the maximum module temperature rises to 30 °C or above, the Keep Battery Temperature block shall set CoolingRequest to at least 30 %.
+<<<
+RATIONALE: >>>
+Cooling starts at the upper end of the optimal window (BTMS-HW-501) and leaves 5 K headroom to the 35 °C limit of BTMS-SYS-001. Former model ID BTMS-SYS-003.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+
+[REQUIREMENT]
+UID: BTMS-SYS-402
+TITLE: Start heating
+STATEMENT: >>>
+When the minimum module temperature falls to 15 °C or below, the Keep Battery Temperature block shall set HeatingRequest active.
+<<<
+RATIONALE: >>>
+Heating starts 5 K above the 10 °C limit of BTMS-SYS-001. Former model ID BTMS-SYS-004.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+- TYPE: Parent
+  VALUE: BTMS-STK-107
+
+[REQUIREMENT]
+UID: BTMS-SYS-403
+TITLE: Stop cooling
+STATEMENT: >>>
+When the maximum module temperature falls to 27 °C or below, the Keep Battery Temperature block shall set CoolingRequest to 0 %.
+<<<
+RATIONALE: >>>
+3 K hysteresis to BTMS-SYS-401 avoids pump and fan cycling, which wastes energy.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+- TYPE: Parent
+  VALUE: BTMS-STK-105
+
+[REQUIREMENT]
+UID: BTMS-SYS-404
+TITLE: Stop heating
+STATEMENT: >>>
+When the minimum module temperature rises to 20 °C or above, the Keep Battery Temperature block shall set HeatingRequest inactive.
+<<<
+RATIONALE: >>>
+Heating ends at the lower end of the optimal window; 5 K hysteresis to BTMS-SYS-402.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+- TYPE: Parent
+  VALUE: BTMS-STK-105
+
+[REQUIREMENT]
+UID: BTMS-SYS-405
+TITLE: Cooling during fast charging
+STATEMENT: >>>
+While DC fast charging is active, when the maximum module temperature rises to 25 °C or above, the Keep Battery Temperature block shall set CoolingRequest to at least 50 %.
+<<<
+RATIONALE: >>>
+Fast charging produces much more heat than driving; cooling earlier and harder avoids charging power derating.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-103
+- TYPE: Parent
+  VALUE: BTMS-STK-301
+
+[REQUIREMENT]
+UID: BTMS-SYS-406
+TITLE: Invalid temperature
+STATEMENT: >>>
+If BatteryTemp is invalid, then the Keep Battery Temperature block shall set CoolingRequest to 100 %.
+<<<
+RATIONALE: >>>
+Safe state: overheating is the hazard, a cold battery only reduces performance. BTMS-SYS-205 switches heating off in the same case.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+
+[REQUIREMENT]
+UID: BTMS-SYS-407
+TITLE: Maximum cooling
+STATEMENT: >>>
+When the maximum module temperature rises to 35 °C or above, the Keep Battery Temperature block shall set CoolingRequest to 100 %.
+<<<
+RATIONALE: >>>
+35 °C is the upper limit of BTMS-SYS-001; full cooling is needed to stay below it.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-001
+
+[REQUIREMENT]
+UID: BTMS-SYS-408
+TITLE: CoolingRequest interface
+STATEMENT: >>>
+The Keep Battery Temperature block shall send CoolingRequest (requested cooling level in %, 0 to 100, validity flag) to Cooldown every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow CoolingRequest. Battery temperature changes slowly, 100 ms is sufficient.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-401
+
+[REQUIREMENT]
+UID: BTMS-SYS-409
+TITLE: HeatingRequest interface
+STATEMENT: >>>
+The Keep Battery Temperature block shall send HeatingRequest (active flag, validity flag) to Heatup every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow HeatingRequest.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-402
+
+[REQUIREMENT]
+UID: BTMS-SYS-410
+TITLE: Energy consumption
+STATEMENT: >>>
+The BTMS shall consume at most 300 W on average over a WLTP cycle at 23 °C ambient temperature.
+<<<
+RATIONALE: >>>
+Assumed budget of the group (to be confirmed): about 2 % of the average WLTP drive power of a mid-size EV.
+<<<
+VERIFICATION: Analysis
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-105
+
+[REQUIREMENT]
+UID: BTMS-SYS-411
+TITLE: Module temperature spread
+STATEMENT: >>>
+While CoolingRequest is above 0 %, the BTMS shall keep the difference between the maximum and the minimum module temperature at or below 5 °C.
+<<<
+RATIONALE: >>>
+5 K is a common limit for even cell ageing in liquid-cooled packs.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-502
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Cooldown
+
+[TEXT]
+STATEMENT: >>>
+Job: turns CoolingRequest into coolant flow through the battery and air flow through the radiator. Outgoing flows: PumpCommand, FanCommand, CoolingFault.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-SYS-101
+TITLE: Coolant flow
+STATEMENT: >>>
+When CoolingRequest changes, the Cooldown block shall set the coolant flow to the requested percentage of 12 l/min within 1 s.
+<<<
+RATIONALE: >>>
+12 l/min is the maximum flow of the pump (BTMS-HW-101). Budget: 100 ms command cycle, 700 ms pump response (BTMS-HW-102), 200 ms margin.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-401
+- TYPE: Parent
+  VALUE: BTMS-SYS-407
+
+[REQUIREMENT]
+UID: BTMS-SYS-102
+TITLE: Radiator air flow
+STATEMENT: >>>
+When CoolingRequest is above 50 %, the Cooldown block shall switch on the radiator air flow.
+<<<
+RATIONALE: >>>
+Below 50 % the vehicle's ram air is sufficient; the fan is the largest consumer of the cooling circuit.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-407
+- TYPE: Parent
+  VALUE: BTMS-STK-105
+
+[REQUIREMENT]
+UID: BTMS-SYS-103
+TITLE: PumpCommand interface
+STATEMENT: >>>
+The Cooldown block shall send PumpCommand (target coolant flow in l/min, 0 to 12) to the coolant pump every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow PumpCommand ('control signal' in the IBD).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-101
+
+[REQUIREMENT]
+UID: BTMS-SYS-104
+TITLE: FanCommand interface
+STATEMENT: >>>
+The Cooldown block shall send FanCommand (target fan speed in %, 0 to 100) to the cooling fan every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow FanCommand.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-102
+
+[REQUIREMENT]
+UID: BTMS-SYS-105
+TITLE: Pump fault
+STATEMENT: >>>
+If the pump speed feedback deviates from the commanded speed by more than 20 % for longer than 5 s, then the Cooldown block shall send CoolingFault to Diagnostics and Information.
+<<<
+RATIONALE: >>>
+A blocked or failing pump must be found before the battery overheats; 5 s filters start-up transients. Also defines the outgoing flow CoolingFault.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-203
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+
+[REQUIREMENT]
+UID: BTMS-SYS-106
+TITLE: Stop cooling actuators
+STATEMENT: >>>
+When CoolingRequest is 0 %, the Cooldown block shall stop the coolant pump and the cooling fan within 5 s.
+<<<
+RATIONALE: >>>
+Running the actuators without need wastes energy.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-105
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Heatup
+
+[TEXT]
+STATEMENT: >>>
+Job: warms the battery when HeatingRequest is active. Outgoing flow: HeatingCommand.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-SYS-201
+TITLE: Heating rate
+STATEMENT: >>>
+When HeatingRequest is active, the Heatup block shall heat the battery by at least 0.5 K/min at an ambient temperature of −20 °C.
+<<<
+RATIONALE: >>>
+0.5 K/min warms the pack from 0 °C to the 20 °C stop threshold of BTMS-SYS-404 in about 40 min at −20 °C ambient, a typical commute plus pre-conditioning. Assumed value, to be confirmed by the group.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-402
+- TYPE: Parent
+  VALUE: BTMS-STK-107
+
+[REQUIREMENT]
+UID: BTMS-SYS-202
+TITLE: Stop heating
+STATEMENT: >>>
+When HeatingRequest is inactive, the Heatup block shall stop heating within 1 s.
+<<<
+RATIONALE: >>>
+Heating without need wastes energy.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-105
+
+[REQUIREMENT]
+UID: BTMS-SYS-203
+TITLE: HeatingCommand interface
+STATEMENT: >>>
+The Heatup block shall send HeatingCommand (heating power in W, 0 to 5000) to the battery every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow HeatingCommand. Self-heating of the battery is assumed because the physical model has no separate heater.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-201
+
+[REQUIREMENT]
+UID: BTMS-SYS-204
+TITLE: Overheating while heating
+STATEMENT: >>>
+If the maximum module temperature exceeds 25 °C while HeatingRequest is active, then the Heatup block shall stop heating.
+<<<
+RATIONALE: >>>
+Guards against a stuck HeatingRequest; 25 °C is inside the optimal window, so stopping costs no performance.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+
+[REQUIREMENT]
+UID: BTMS-SYS-205
+TITLE: Heating with invalid temperature
+STATEMENT: >>>
+If BatteryTemp is invalid, then the Heatup block shall stop heating.
+<<<
+RATIONALE: >>>
+Heating a battery whose temperature is unknown could overheat it.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-101
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Thermal Runaways
+
+[TEXT]
+STATEMENT: >>>
+Job: detects overtemperature and thermal runaway, warns the driver and requests the high-voltage shutdown. Outgoing flows: ShutdownRequest, ThermalWarning. Vertical slice: BTMS-STK-106 → BTMS-SYS-303 → BTMS-SW-001 / BTMS-SW-002 / BTMS-HW-203 / BTMS-HW-503 → BTMS-UNIT-001 to BTMS-UNIT-004.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-SYS-301
+TITLE: Temperature rise rate
+STATEMENT: >>>
+The Thermal Runaways block shall calculate the temperature rise rate of every module over a sliding 1 s window every 10 ms.
+<<<
+RATIONALE: >>>
+A 1 s window filters sensor noise (BTMS-HW-201) while keeping the detection delay small; input for BTMS-SYS-303.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[REQUIREMENT]
+UID: BTMS-SYS-302
+TITLE: ShutdownRequest interface
+STATEMENT: >>>
+The Thermal Runaways block shall send ShutdownRequest (request flag, cause: rise rate or overtemperature) to the battery every 10 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow ShutdownRequest ('shutdown' in the IBD). 10 ms keeps the transmission share of the 300 ms budget small.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[REQUIREMENT]
+UID: BTMS-SYS-303
+TITLE: Shutdown on temperature rise rate
+STATEMENT: >>>
+If the temperature of any module rises faster than 1 °C/s over 1 s, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.
+<<<
+RATIONALE: >>>
+1 °C/s from the group's thermal runaway analysis (former model ID BTMS-SYS-005). Budget: 10 ms sensor (BTMS-HW-203), 100 ms detection on the ECU (BTMS-SW-001), 10 ms CAN transmission (BTMS-SW-002), 100 ms contactor opening (BTMS-HW-503); 220 ms in total, 80 ms margin.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-106
+- TYPE: Parent
+  VALUE: BTMS-STK-401
+
+[REQUIREMENT]
+UID: BTMS-SYS-304
+TITLE: Shutdown on overtemperature
+STATEMENT: >>>
+If the temperature of any module exceeds 80 °C, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.
+<<<
+RATIONALE: >>>
+80 °C from the group's earlier requirement 'Thermal runaways'; above this the cells approach self-heating onset. Same budget split as BTMS-SYS-303. Former model ID BTMS-FR-001.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-106
+- TYPE: Parent
+  VALUE: BTMS-STK-401
+
+[REQUIREMENT]
+UID: BTMS-SYS-305
+TITLE: Runaway warning
+STATEMENT: >>>
+When the temperature of any module rises faster than 1 °C/s or exceeds 80 °C, the Thermal Runaways block shall set ThermalWarning to 'runaway' within 100 ms.
+<<<
+RATIONALE: >>>
+Same triggers as BTMS-SYS-303 and BTMS-SYS-304; the driver must be warned before the vehicle loses drive power.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+- TYPE: Parent
+  VALUE: BTMS-STK-401
+
+[REQUIREMENT]
+UID: BTMS-SYS-306
+TITLE: Overtemperature warning
+STATEMENT: >>>
+When the maximum module temperature exceeds 60 °C, the Thermal Runaways block shall set ThermalWarning to 'overtemperature' within 100 ms.
+<<<
+RATIONALE: >>>
+60 °C from the group's earlier requirement 'Cooldown request'; gives the driver time to stop before 80 °C is reached.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+
+[REQUIREMENT]
+UID: BTMS-SYS-307
+TITLE: ThermalWarning interface
+STATEMENT: >>>
+The Thermal Runaways block shall send ThermalWarning (level: none, overtemperature, runaway, monitoring lost) to the display every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow ThermalWarning ('Warning' in the IBD).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-305
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[REQUIREMENT]
+UID: BTMS-SYS-308
+TITLE: Stop charging on shutdown
+STATEMENT: >>>
+While the vehicle is charging, when ShutdownRequest is set, the BTMS shall request the charging station to stop the charging session within 1 s.
+<<<
+RATIONALE: >>>
+The charging station must stop delivering current before the contactors open under load.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-302
+
+[REQUIREMENT]
+UID: BTMS-SYS-309
+TITLE: Monitoring lost warning
+STATEMENT: >>>
+If BatteryTemp is invalid for longer than 1 s, then the Thermal Runaways block shall set ThermalWarning to 'monitoring lost'.
+<<<
+RATIONALE: >>>
+Without temperature data thermal runaway cannot be detected; the driver must know that the protection is unavailable.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+
+[REQUIREMENT]
+UID: BTMS-SYS-310
+TITLE: Latched shutdown
+STATEMENT: >>>
+When ShutdownRequest has been set, the Thermal Runaways block shall keep it set until it is reset with the diagnostic tester.
+<<<
+RATIONALE: >>>
+A battery that has shown thermal runaway symptoms must not be reconnected before a workshop inspection.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-106
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Diagnostics and Information
+
+[TEXT]
+STATEMENT: >>>
+Job: stores faults, answers the diagnostic tester and provides the thermal state to the display and the vehicle network. Outgoing flows: BatteryThermalStatus, diagnostic responses. New block, added while writing requirements for the service technician.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-SYS-601
+TITLE: Fault record
+STATEMENT: >>>
+When a BTMS fault is detected, the Diagnostics and Information block shall store a fault record with DTC, time stamp and module temperatures within 100 ms.
+<<<
+RATIONALE: >>>
+Lecture 11 user story: fault checked every 100 ms and stored with about 1 kB.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-201
+- TYPE: Parent
+  VALUE: BTMS-STK-203
+
+[REQUIREMENT]
+UID: BTMS-SYS-602
+TITLE: Fault log length
+STATEMENT: >>>
+The Diagnostics and Information block shall keep the fault records of at least the last 14 days.
+<<<
+RATIONALE: >>>
+Lecture 11 user story: error log for the last 2 weeks.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-201
+
+[REQUIREMENT]
+UID: BTMS-SYS-603
+TITLE: Read DTCs
+STATEMENT: >>>
+When the diagnostic tester requests the fault memory, the Diagnostics and Information block shall report all stored DTCs within 1 s.
+<<<
+RATIONALE: >>>
+1 s keeps the workshop workflow interactive.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-203
+
+[REQUIREMENT]
+UID: BTMS-SYS-604
+TITLE: Read live values
+STATEMENT: >>>
+When the diagnostic tester requests live values, the Diagnostics and Information block shall report module temperatures, pump speed and fan speed every 100 ms.
+<<<
+RATIONALE: >>>
+Same rate as the vehicle network status (BTMS-SYS-606).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-205
+
+[REQUIREMENT]
+UID: BTMS-SYS-605
+TITLE: Actuator test mode
+STATEMENT: >>>
+While the vehicle is stationary and the test mode is active, the Diagnostics and Information block shall run the coolant pump and the cooling fan at the speed requested by the diagnostic tester.
+<<<
+RATIONALE: >>>
+Test mode only at standstill so that it cannot interfere with cooling while driving.
+<<<
+VERIFICATION: Demonstration
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-204
+
+[REQUIREMENT]
+UID: BTMS-SYS-606
+TITLE: BatteryThermalStatus interface
+STATEMENT: >>>
+The Diagnostics and Information block shall send BatteryThermalStatus (maximum, minimum and mean module temperature in °C, cooling level in %, heating flag, fault flag) to the vehicle network every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the outgoing flow BatteryThermalStatus, used by the display and by other vehicle functions.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-102
+- TYPE: Parent
+  VALUE: BTMS-STK-501
+
+[REQUIREMENT]
+UID: BTMS-SYS-607
+TITLE: Full fault memory
+STATEMENT: >>>
+If the fault memory is full, then the Diagnostics and Information block shall overwrite the oldest fault record.
+<<<
+RATIONALE: >>>
+The newest faults are the most relevant for the workshop.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-201
+
+[REQUIREMENT]
+UID: BTMS-SYS-608
+TITLE: Coolant level check
+STATEMENT: >>>
+The BTMS shall allow the coolant level to be checked without removing any vehicle parts.
+<<<
+RATIONALE: >>>
+Derived from the service technician's need for easy maintenance; realised by the coolant tank (BTMS-HW-402).
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-202
+
+[[/SECTION]]
