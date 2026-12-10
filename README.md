@@ -10,6 +10,7 @@ The project follows the left side of the V-model: stakeholder analysis, a SysML 
 ```
 BTMS/
 ├── README.md
+├── .github/workflows/strictdoc.yml  # builds and publishes the HTML export
 ├── model/
 │   ├── BTMS_SysML_models.gaphor   # SysML model (Gaphor 3.3)
 │   └── docs/                      # StrictDoc requirements (master)
@@ -64,6 +65,10 @@ python -m pip install strictdoc==0.31.0
 strictdoc server model\docs --watch                # web interface: http://127.0.0.1:5111
 strictdoc export model\docs --formats=html          # check and export; must run without errors before every commit
 ```
+
+### Published requirements
+
+Every push to `main` runs `.github/workflows/strictdoc.yml`. The workflow exports the requirements to HTML and publishes them at **https://vinhnguyenthe-iae.github.io/BTMS/**. The run fails if a `.sdoc` file doesn't parse, so a red check on GitHub means the requirements need fixing. `output/` stays out of git.
 
 ### Coverage
 
