@@ -79,3 +79,22 @@ RELATIONS:
   VALUE: BTMS-SW-003
 
 [[/SECTION]]
+
+[[SECTION]]
+TITLE: is_thermal_event
+
+[REQUIREMENT]
+UID: BTMS-UNIT-005
+TITLE: Thermal event decision
+STATEMENT: >>>
+is_thermal_event(pressure_rise_kpa, v_min, v_mean) shall return True if pressure_rise_kpa > 3.0 or v_mean − v_min > 0.5, and False otherwise.
+<<<
+RATIONALE: >>>
+Thresholds from BTMS-SYS-313 (3 kPa) and BTMS-SYS-314 (0.5 V).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SW-009
+
+[[/SECTION]]

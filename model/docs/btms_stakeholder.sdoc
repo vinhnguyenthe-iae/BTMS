@@ -35,17 +35,6 @@ Prac1 need of the driver: battery information. The driver judges it by looking a
 VERIFICATION: Test
 
 [REQUIREMENT]
-UID: BTMS-STK-103
-TITLE: Fast charging
-STATEMENT: >>>
-As a driver, I want the battery kept at a temperature that allows full DC charging power, so that fast charging takes as little time as possible.
-<<<
-RATIONALE: >>>
-Prac1 need of the driver: fast charging; use case Battery charging (optimal temperature for maximum charging speed).
-<<<
-VERIFICATION: Test
-
-[REQUIREMENT]
 UID: BTMS-STK-104
 TITLE: Thermal runaway warning
 STATEMENT: >>>
@@ -86,6 +75,17 @@ As a driver, I want the battery warmed up in cold weather, so that the vehicle d
 <<<
 RATIONALE: >>>
 Prac1 use case Battery in winter operation (self heating); use case Winter operation in the Gaphor model.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-108
+TITLE: Fast charging in 18 minutes
+STATEMENT: >>>
+As a driver, I want to charge from 10 % to 80 % state of charge in at most 18 min at a 350 kW charger, so that a charging stop on a long trip stays short.
+<<<
+RATIONALE: >>>
+CR-01 item 1 (product management, 10 Dec 2026): 800 V platform, peak DC charging power 350 kW instead of 150 kW. Successor of BTMS-STK-103, which only asked for charging 'as short as possible'.
 <<<
 VERIFICATION: Test
 
@@ -192,6 +192,17 @@ Prac1 need: compliance with thermal safety standard, battery safety test, fire p
 <<<
 VERIFICATION: Inspection
 
+[REQUIREMENT]
+UID: BTMS-STK-402
+TITLE: Thermal event warning (UN GTR 20)
+STATEMENT: >>>
+As a vehicle safety authority in UN GTR 20 markets, I want the occupants warned at least 5 min before a single-cell thermal event becomes hazardous in the passenger compartment, so that they can leave safely.
+<<<
+RATIONALE: >>>
+CR-01 item 2: type approval extended to UN GTR 20 markets. The same 5 min rule is in the thermal propagation requirement of UN ECE R100, 5th series of amendments.
+<<<
+VERIFICATION: Test
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -216,6 +227,17 @@ As the battery design team, I want the temperature difference between the batter
 <<<
 RATIONALE: >>>
 Prac1 need of the battery engineering team: uniform, proper cell temperature.
+<<<
+VERIFICATION: Test
+
+[REQUIREMENT]
+UID: BTMS-STK-503
+TITLE: 800 V compatibility
+STATEMENT: >>>
+As the battery design team, I want every BTMS part that touches the battery to be safe at the 800 V pack voltage, so that the BTMS can be used on the new 800 V platform.
+<<<
+RATIONALE: >>>
+CR-01 item 1: moving from 400 V to 800 V doubles the voltage across sensor insulation and contactors.
 <<<
 VERIFICATION: Test
 
@@ -266,5 +288,26 @@ RATIONALE: >>>
 Prac1 need: defined flow rate, pressure, power, lifetime; Lecture 11 user story of the battery manufacturer.
 <<<
 VERIFICATION: Inspection
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Obsolete
+
+[TEXT]
+STATEMENT: >>>
+Requirements that are no longer valid. They are kept, not deleted; each rationale names the reason and the successor.
+<<<
+
+[REQUIREMENT]
+UID: BTMS-STK-103
+TITLE: OBSOLETE – Fast charging
+STATEMENT: >>>
+As a driver, I want the battery kept at a temperature that allows full DC charging power, so that fast charging takes as little time as possible.
+<<<
+RATIONALE: >>>
+Obsolete by CR-01: the need changed from charging 'as short as possible' to a fixed target of 10 % to 80 % in at most 18 min at 350 kW. Successor: BTMS-STK-108. Original rationale: Prac1 need of the driver: fast charging; use case Battery charging (optimal temperature for maximum charging speed).
+<<<
+VERIFICATION: Test
 
 [[/SECTION]]

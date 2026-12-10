@@ -13,6 +13,7 @@ BTMS/
 ├── .github/workflows/strictdoc.yml  # builds and publishes the HTML export
 ├── model/
 │   ├── BTMS_SysML_models.gaphor   # SysML model (Gaphor 3.3)
+│   ├── cr01_impact.md             # impact analysis of change request CR-01
 │   └── docs/                      # StrictDoc requirements (master)
 │       ├── strictdoc.toml
 │       ├── course.sgra            # shared course grammar – do not edit
@@ -30,8 +31,8 @@ Open `model/BTMS_SysML_models.gaphor` with [Gaphor](https://gaphor.org) 3.3 or l
 | Package | Content |
 |---|---|
 | 1. Context & Use Cases | Actors (driver, service technician, battery design team, suppliers) and use cases (normal operation, charging, winter operation, thermal runaway, maintenance) |
-| 2. Requirements | All 107 requirements synced from StrictDoc with «deriveReqt» links; one requirement diagram per logical block, a stakeholder overview and the vertical slice with «satisfy» links |
-| 3. Structure | Block definition diagram and IBD of the physical architecture (battery, thermal sensor, controlling ECU, coolant pump, coolant tank, radiator with cooling fan, display); logical blocks in *Logical blocks* |
+| 2. Requirements | All 131 requirements synced from StrictDoc with «deriveReqt» links; one requirement diagram per logical block, a stakeholder overview, the vertical slice and the CR-01 impact view with «satisfy» links |
+| 3. Structure | Block definition diagram and IBD of the physical architecture (battery, thermal sensor, controlling ECU, coolant pump, coolant tank, radiator with cooling fan, display; blocks for chiller and pack pressure sensor added by CR-01); logical blocks in *Logical blocks* |
 | 4. Behaviour | State machine: Vehicle ON → Initialization → Standby/Monitoring ↔ Cooling / Heating, Fault |
 
 ## Requirements (StrictDoc)
@@ -42,10 +43,10 @@ ID scheme `BTMS-<LEVEL>-nnn`; IDs are never reused or renumbered.
 
 | Level | ID | Written against | Count |
 |---|---|---|---|
-| Stakeholder | BTMS-STK-nnn | Stakeholders from Practical 1 | 20 |
-| System | BTMS-SYS-nnn | Logical blocks and their flows | 46 |
-| Component | BTMS-HW-nnn / BTMS-SW-nnn | Physical components | 30 HW / 7 SW |
-| Unit | BTMS-UNIT-nnn | Software units of the vertical slice | 4 |
+| Stakeholder | BTMS-STK-nnn | Stakeholders from Practical 1 | 23 (1 obsolete) |
+| System | BTMS-SYS-nnn | Logical blocks and their flows | 53 |
+| Component | BTMS-HW-nnn / BTMS-SW-nnn | Physical components | 40 HW / 10 SW |
+| Unit | BTMS-UNIT-nnn | Software units of the vertical slice | 5 |
 
 Every requirement has an EARS statement, a rationale and a verification method (Test, Analysis, Inspection or Demonstration). Every requirement except STK has at least one parent.
 
@@ -77,31 +78,34 @@ Every push to `main` runs `.github/workflows/strictdoc.yml`. The workflow export
 | Driver | 7 |
 | Service technician | 5 |
 | Charging station operator | 2 |
-| Vehicle safety authorities | 1 |
-| Battery design team (OEM internal) | 2 |
+| Vehicle safety authorities | 2 |
+| Battery design team (OEM internal) | 3 |
 | Coolant supplier | 1 |
 | Thermal sensor supplier | 1 |
 | Pump supplier | 1 |
+| Obsolete | 1 |
 
 | Logical block | Job | SYS | If … then |
 |---|---|---|---|
 | Temperature Check | measures the temperature of every battery module, checks it for plausibility and provides BatteryTemp | 5 | 2 |
-| Keep Battery Temperature | compares BatteryTemp with the temperature thresholds and decides whether cooling or heating is needed | 12 | 1 |
-| Cooldown | turns CoolingRequest into coolant flow through the battery and air flow through the radiator | 6 | 1 |
+| Keep Battery Temperature | compares BatteryTemp with the temperature thresholds and decides whether cooling or heating is needed | 13 | 1 |
+| Cooldown | turns CoolingRequest into coolant flow through the battery, air flow through the radiator and, during fast charging, chiller cooling | 8 | 1 |
 | Heatup | warms the battery when HeatingRequest is active | 5 | 2 |
-| Thermal Runaways | detects overtemperature and thermal runaway, warns the driver and requests the high-voltage shutdown | 10 | 3 |
+| Thermal Runaways | detects overtemperature, thermal runaway and single-cell thermal events, warns the driver and requests the high-voltage shutdown | 14 | 6 |
 | Diagnostics and Information | stores faults, answers the diagnostic tester and provides the thermal state to the display and the vehicle network | 8 | 1 |
 
 | Physical component | SW/HW |
 |---|---|
 | Coolant pump | 5 |
-| Thermal sensor | 4 |
+| Thermal sensor | 5 |
 | Radiator | 3 |
 | Cooling fan | 3 |
 | Coolant tank | 3 |
-| Battery | 4 |
-| Controlling ECU | 11 |
+| Battery | 7 |
+| Controlling ECU | 14 |
 | Display | 4 |
+| Chiller | 3 |
+| Pack pressure sensor | 3 |
 
 ### Vertical slice: thermal runaway shutdown
 
@@ -116,6 +120,14 @@ Every push to `main` runs `.github/workflows/strictdoc.yml`. The workflow export
 | UNIT | BTMS-UNIT-001 … 004 | `temp_rate()`, `is_thermal_runaway()`, `update_shutdown_request()` |
 
 Timing budget: 10 ms sensor + 100 ms ECU + 10 ms CAN + 100 ms contactor = 220 ms of 300 ms (80 ms margin).
+
+## Change requests
+
+| CR | Content | Impact analysis |
+|---|---|---|
+| CR-01 | 800 V platform, 350 kW charging (10–80 % in ≤ 18 min); UN GTR 20 thermal event warning (≥ 5 min) | [model/cr01_impact.md](model/cr01_impact.md) |
+
+Obsolete requirements are kept in a section called *Obsolete* with reason and successor.
 
 ## Workflow
 

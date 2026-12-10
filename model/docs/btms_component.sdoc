@@ -16,10 +16,10 @@ TITLE: Coolant pump
 UID: BTMS-HW-101
 TITLE: Flow rate
 STATEMENT: >>>
-The coolant pump shall deliver at least 12 l/min against a circuit pressure drop of 0.5 bar.
+The coolant pump shall deliver at least 34 l/min against a circuit pressure drop of 0.5 bar.
 <<<
 RATIONALE: >>>
-Changed from 10 cc/s (0.6 l/min), which is far too low to remove the heat of fast charging. 12 l/min is typical for a liquid-cooled pack of this size; to be confirmed by the group.
+Changed by CR-01: old value 12 l/min. Flow from BTMS-SYS-101. Stretch check, Reference pack (assumed for the 800 V platform): Kia EV6 / Hyundai E-GMP 77.4 kWh, 192s2p, 697 V nominal, SK On 55.6 Ah pouch cell, DCIR 1.3 mΩ (10 s, 50 % SOC, 25 °C), 0.8625 kg [batterydesign.net, 2022 Kia EV6]; pack resistance R = 192 × 1.3 mΩ / 2 = 124.8 mΩ. 50/50 water-glycol: c = 3300 J/(kg·K), ρ = 1078 kg/m³ [Modelica Standard Library, Glycol50_20degC]. Cell specific heat 1100 J/(kg·K) [Chalmers, pouch cell measurement]; cell mass 384 × 0.8625 kg = 331 kg → 364 kJ/K. 150 kW: I = 215 A, P = 215² × 0.1248 Ω = 5.8 kW; 12 l/min carries 0.216 kg/s × 3300 J/(kg·K) × 5 K = 3.6 kW; the 2.2 kW surplus takes 10 K × 364 kJ/K / 2.2 kW = 27 min to warm the cells by 10 K, longer than the charge, so 12 l/min was enough at 150 kW. 350 kW: 31.5 kW peak, 8.4 kW average → 10 kW (BTMS-SYS-412) → 34 l/min. Feasible: Rheinmetall (Pierburg) 12 V coolant pumps reach up to 35 l/min at 1.5 bar with less than 16 A.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -48,10 +48,10 @@ RELATIONS:
 UID: BTMS-HW-103
 TITLE: PWM command
 STATEMENT: >>>
-The coolant pump shall accept PumpCommand as a PWM signal whose duty cycle from 10 % to 90 % maps linearly to 0 to 12 l/min.
+The coolant pump shall accept PumpCommand as a PWM signal whose duty cycle from 10 % to 90 % maps linearly to 0 to 34 l/min.
 <<<
 RATIONALE: >>>
-Carries the flow PumpCommand ('control signal' in the IBD); duty cycles outside 10 % to 90 % are reserved for fault detection.
+Changed by CR-01: old range 0 to 12 l/min. Carries the flow PumpCommand ('control signal' in the IBD); duty cycles outside 10 % to 90 % are reserved for fault detection.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -155,6 +155,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: BTMS-SYS-504
 
+[REQUIREMENT]
+UID: BTMS-HW-205
+TITLE: High-voltage insulation
+STATEMENT: >>>
+The thermal sensor shall withstand a test voltage of 2.7 kV DC between its sensing element and its signal wires for 60 s without breakdown.
+<<<
+RATIONALE: >>>
+The sensor sits on cells at up to 806 V [Kia EV6 pack voltage range] instead of about 400 V. Test voltage from the dielectric test rule 2 × U + 1000 V with U = 850 V (assumed rule, to be confirmed by the battery design team).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-502
+- TYPE: Parent
+  VALUE: BTMS-STK-503
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -167,7 +183,7 @@ STATEMENT: >>>
 The radiator shall reject at least 3 kW of heat at a coolant flow of 12 l/min and a coolant-to-air temperature difference of 20 K.
 <<<
 RATIONALE: >>>
-Changed from 100 J/s, which is far below the heat loss of a battery during fast charging; 3 kW is an assumed value, to be confirmed by the group.
+Stretch task, closes the assumption (value unchanged). The radiator only works while the coolant is warmer than ambient, i.e. while driving. Reference pack (assumed for the 800 V platform): Kia EV6 / Hyundai E-GMP 77.4 kWh, 192s2p, 697 V nominal, SK On 55.6 Ah pouch cell, DCIR 1.3 mΩ (10 s, 50 % SOC, 25 °C), 0.8625 kg [batterydesign.net, 2022 Kia EV6]; pack resistance R = 192 × 1.3 mΩ / 2 = 124.8 mΩ. At 100 kW continuous drive power I = 143 A and P = 143² × 0.1248 Ω = 2.6 kW, so 3 kW covers it with 15 % margin; the WLTP average of 7.7 kW gives only 15 W. Fast-charging heat (up to 31.5 kW at 350 kW, 5.8 kW at 150 kW) goes through the chiller (BTMS-HW-801), because at 40 °C ambient the radiator cannot cool the coolant below the 35 °C limit of BTMS-SYS-001.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -369,6 +385,52 @@ RELATIONS:
 - TYPE: Parent
   VALUE: BTMS-SYS-411
 
+[REQUIREMENT]
+UID: BTMS-HW-506
+TITLE: Contactor rating
+STATEMENT: >>>
+The main contactors shall interrupt a current of 600 A at 850 V.
+<<<
+RATIONALE: >>>
+350 kW / 697 V = 502 A plus 20 % margin = 600 A; maximum pack voltage 806 V [Kia EV6] → 850 V. The opening time of BTMS-HW-503 (100 ms) is unchanged.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+- TYPE: Parent
+  VALUE: BTMS-STK-503
+
+[REQUIREMENT]
+UID: BTMS-HW-507
+TITLE: Thermal propagation delay
+STATEMENT: >>>
+After thermal runaway of a single cell, the battery shall keep fire, explosion and smoke out of the passenger compartment for at least 6 min after the first gas venting.
+<<<
+RATIONALE: >>>
+Battery share of the 5 min budget of BTMS-SYS-311: 6 min minus 1.3 s for detection and warning leaves 58.7 s margin. Verified by the UN GTR 20 / UN ECE R100 thermal propagation test.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-311
+
+[REQUIREMENT]
+UID: BTMS-HW-508
+TITLE: Cell voltage data
+STATEMENT: >>>
+The battery shall send all cell voltages to the ECU every 100 ms.
+<<<
+RATIONALE: >>>
+Input for the voltage-based detection of BTMS-SYS-314; 100 ms leaves 900 ms of the 1 s detection time for filtering.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-314
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -522,10 +584,10 @@ RELATIONS:
 UID: BTMS-SW-007
 TITLE: Safety integrity
 STATEMENT: >>>
-The software that implements BTMS-SYS-303 and BTMS-SYS-304 shall be developed according to ISO 26262 ASIL C.
+The software that implements BTMS-SYS-303 and BTMS-SYS-304 shall be developed according to ISO 26262 ASIL D.
 <<<
 RATIONALE: >>>
-Assumed result of the hazard analysis (thermal runaway can lead to fire with occupants on board); to be confirmed by the group's HARA.
+Changed (stretch task, closes the assumption): old value ASIL C. Hazard analysis, hazardous event: driving with occupants, a single cell goes into thermal runaway and it is not detected, so there is no warning and no HV shutdown. Severity S3: fire and toxic smoke in the cabin can cause life-threatening injuries. Exposure E4: driving with occupants is the normal operating situation (more than 10 % of operating time). Controllability C3: without a warning the event under the floor is noticed only when smoke enters the cabin, and on a motorway many drivers cannot stop and leave in time. S3 + E4 + C3 → ASIL D. Safety goal SG-01: occupants shall be warned of a single-cell thermal event at least 5 min before a hazardous situation arises in the passenger compartment (ASIL D). With the independent pressure/voltage path (BTMS-SW-010), ASIL decomposition into ASIL B(D) + ASIL B(D) per ISO 26262-9 is possible.
 <<<
 VERIFICATION: Inspection
 RELATIONS:
@@ -533,6 +595,52 @@ RELATIONS:
   VALUE: BTMS-SYS-303
 - TYPE: Parent
   VALUE: BTMS-SYS-304
+
+[REQUIREMENT]
+UID: BTMS-SW-008
+TITLE: Cell voltage reception
+STATEMENT: >>>
+The ECU shall receive the cell voltages from the battery on CAN every 100 ms.
+<<<
+RATIONALE: >>>
+Receiving side of BTMS-HW-508; input for BTMS-SYS-314.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-314
+
+[REQUIREMENT]
+UID: BTMS-SW-009
+TITLE: Thermal event detection time
+STATEMENT: >>>
+When the pack pressure rises by more than 3 kPa within 1 s or a cell voltage falls more than 0.5 V below the mean, the ECU software shall set ThermalWarning to 'runaway' within 1 s.
+<<<
+RATIONALE: >>>
+ECU share of the 1.3 s warning budget of BTMS-SYS-311 (1 s ECU, 100 ms CAN, 200 ms display).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-312
+- TYPE: Parent
+  VALUE: BTMS-SYS-313
+- TYPE: Parent
+  VALUE: BTMS-SYS-314
+
+[REQUIREMENT]
+UID: BTMS-SW-010
+TITLE: Safety integrity of thermal event detection
+STATEMENT: >>>
+The software that implements BTMS-SYS-312 to BTMS-SYS-314 shall be developed according to ISO 26262 ASIL D.
+<<<
+RATIONALE: >>>
+Same safety goal SG-01 as BTMS-SW-007. Independent of the temperature path, so ASIL decomposition B(D) + B(D) is possible.
+<<<
+VERIFICATION: Inspection
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-311
 
 [[/SECTION]]
 
@@ -602,5 +710,101 @@ RELATIONS:
   VALUE: BTMS-SYS-306
 - TYPE: Parent
   VALUE: BTMS-SYS-309
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Chiller
+
+[REQUIREMENT]
+UID: BTMS-HW-801
+TITLE: Cooling power
+STATEMENT: >>>
+The chiller shall remove at least 10 kW of heat from the coolant at a coolant outlet temperature of 20 °C and an ambient temperature of 40 °C.
+<<<
+RATIONALE: >>>
+Realises BTMS-SYS-412. New component: the radiator cannot cool below ambient (see BTMS-HW-301).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-412
+- TYPE: Parent
+  VALUE: BTMS-SYS-107
+
+[REQUIREMENT]
+UID: BTMS-HW-802
+TITLE: ChillerCommand reception
+STATEMENT: >>>
+The chiller shall accept ChillerCommand on CAN every 100 ms.
+<<<
+RATIONALE: >>>
+Carries the flow ChillerCommand of BTMS-SYS-108.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-108
+
+[REQUIREMENT]
+UID: BTMS-HW-803
+TITLE: Response time
+STATEMENT: >>>
+The chiller shall reach 90 % of the commanded cooling power within 60 s.
+<<<
+RATIONALE: >>>
+60 s is well below the 170 s the cell mass can absorb the 350 kW peak heat (BTMS-SYS-412).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-107
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Pack pressure sensor
+
+[REQUIREMENT]
+UID: BTMS-HW-901
+TITLE: Range and accuracy
+STATEMENT: >>>
+The pack pressure sensor shall measure the gas pressure inside the battery housing from 50 kPa to 150 kPa absolute with an error of at most ±0.3 kPa.
+<<<
+RATIONALE: >>>
+50 kPa covers driving at about 5500 m altitude; ±0.3 kPa is a tenth of the 3 kPa detection threshold of BTMS-SYS-313.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-313
+
+[REQUIREMENT]
+UID: BTMS-HW-902
+TITLE: Sample rate
+STATEMENT: >>>
+The pack pressure sensor shall provide a new reading to the ECU every 100 ms.
+<<<
+RATIONALE: >>>
+Ten readings within the 1 s window of BTMS-SYS-313.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-313
+
+[REQUIREMENT]
+UID: BTMS-HW-903
+TITLE: Sensor fault
+STATEMENT: >>>
+If the pack pressure sensor fails, then its signal shall lie outside the range that corresponds to 50 kPa to 150 kPa.
+<<<
+RATIONALE: >>>
+Makes a failed sensor detectable, so that a lost detection path is not mistaken for 'no thermal event'.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-313
 
 [[/SECTION]]

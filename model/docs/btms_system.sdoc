@@ -183,17 +183,19 @@ RELATIONS:
 UID: BTMS-SYS-405
 TITLE: Cooling during fast charging
 STATEMENT: >>>
-While DC fast charging is active, when the maximum module temperature rises to 25 °C or above, the Keep Battery Temperature block shall set CoolingRequest to at least 50 %.
+While DC fast charging is active, when the maximum module temperature rises to 25 °C or above, the Keep Battery Temperature block shall set CoolingRequest to 100 %.
 <<<
 RATIONALE: >>>
-Fast charging produces much more heat than driving; cooling earlier and harder avoids charging power derating.
+Changed by CR-01: old value 50 %; old parent BTMS-STK-103 (obsolete, successor BTMS-STK-108). At 350 kW the cell heat (8.4 kW average, 31.5 kW peak, see BTMS-SYS-412) needs full cooling from the start; 25 °C leaves 10 K of thermal buffer to the 35 °C limit.
 <<<
 VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
-  VALUE: BTMS-STK-103
+  VALUE: BTMS-STK-108
 - TYPE: Parent
   VALUE: BTMS-STK-301
+- TYPE: Parent
+  VALUE: BTMS-SYS-412
 
 [REQUIREMENT]
 UID: BTMS-SYS-406
@@ -255,10 +257,10 @@ RELATIONS:
 UID: BTMS-SYS-410
 TITLE: Energy consumption
 STATEMENT: >>>
-The BTMS shall consume at most 300 W on average over a WLTP cycle at 23 °C ambient temperature.
+The BTMS shall consume at most 50 W on average over a WLTP cycle at 23 °C ambient temperature.
 <<<
 RATIONALE: >>>
-Assumed budget of the group (to be confirmed): about 2 % of the average WLTP drive power of a mid-size EV.
+Changed (stretch task, closes the assumption): old value 300 W. Average WLTP drive power = 16.5 kWh/100 km [Kia EV6 RWD, WLTP] × 46.5 km/h [WLTC class 3: 23.27 km in 1800 s] = 7.7 kW. Battery current 7.7 kW / 697 V = 11 A gives I²R = 11² × 0.1248 Ω = 15 W; over 1800 s the cells warm by 27 kJ / 364 kJ/K = 0.07 K, so at 23 °C neither cooling (30 °C, BTMS-SYS-401) nor heating (15 °C, BTMS-SYS-402) starts: pump 0 W, fan 0 W, heating 0 W. What remains is ECU and sensors, estimated at 10 W (12 V, < 1 A). 50 W keeps a margin and is 0.65 % of the drive power; the old 300 W was 3.9 %.
 <<<
 VERIFICATION: Analysis
 RELATIONS:
@@ -279,6 +281,22 @@ RELATIONS:
 - TYPE: Parent
   VALUE: BTMS-STK-502
 
+[REQUIREMENT]
+UID: BTMS-SYS-412
+TITLE: Cooling capacity during fast charging
+STATEMENT: >>>
+While DC fast charging is active, the BTMS shall remove at least 10 kW of heat from the battery at ambient temperatures up to 40 °C.
+<<<
+RATIONALE: >>>
+Charging heat P = I² × R. Reference pack (assumed for the 800 V platform): Kia EV6 / Hyundai E-GMP 77.4 kWh, 192s2p, 697 V nominal, SK On 55.6 Ah pouch cell, DCIR 1.3 mΩ (10 s, 50 % SOC, 25 °C), 0.8625 kg [batterydesign.net, 2022 Kia EV6]; pack resistance R = 192 × 1.3 mΩ / 2 = 124.8 mΩ. 350 kW: I = 350 kW / 697 V = 502 A, P = 502² × 0.1248 Ω = 31.5 kW (peak). 10 % to 80 % in 18 min: 0.7 × 77.4 kWh = 54.2 kWh / 0.3 h = 181 kW average, I = 259 A, P = 8.4 kW. Cell specific heat 1100 J/(kg·K) [Chalmers, pouch cell measurement]; cell mass 384 × 0.8625 kg = 331 kg → 364 kJ/K. 10 kW covers the 8.4 kW average with margin for the tapering charge curve; the 21.5 kW peak surplus uses up a 10 K rise (25 °C to 35 °C, BTMS-SYS-001) of the cell mass after 10 K × 364 kJ/K / 21.5 kW = 170 s. 40 °C is the upper ambient limit of BTMS-SYS-001.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-108
+- TYPE: Parent
+  VALUE: BTMS-STK-301
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -286,17 +304,17 @@ TITLE: Cooldown
 
 [TEXT]
 STATEMENT: >>>
-Job: turns CoolingRequest into coolant flow through the battery and air flow through the radiator. Outgoing flows: PumpCommand, FanCommand, CoolingFault.
+Job: turns CoolingRequest into coolant flow through the battery, air flow through the radiator and, during fast charging, chiller cooling. Outgoing flows: PumpCommand, FanCommand, ChillerCommand, CoolingFault.
 <<<
 
 [REQUIREMENT]
 UID: BTMS-SYS-101
 TITLE: Coolant flow
 STATEMENT: >>>
-When CoolingRequest changes, the Cooldown block shall set the coolant flow to the requested percentage of 12 l/min within 1 s.
+When CoolingRequest changes, the Cooldown block shall set the coolant flow to the requested percentage of 34 l/min within 1 s.
 <<<
 RATIONALE: >>>
-12 l/min is the maximum flow of the pump (BTMS-HW-101). Budget: 100 ms command cycle, 700 ms pump response (BTMS-HW-102), 200 ms margin.
+Changed by CR-01: old value 12 l/min. Flow for the 10 kW of BTMS-SYS-412 at 5 K coolant temperature rise (keeps the module spread of BTMS-SYS-411): ṁ = P / (c × ΔT) = 10 000 W / (3300 J/(kg·K) × 5 K) = 0.61 kg/s = 34 l/min. 50/50 water-glycol: c = 3300 J/(kg·K), ρ = 1078 kg/m³ [Modelica Standard Library, Glycol50_20degC]. Time budget unchanged: 100 ms command cycle, 700 ms pump response (BTMS-HW-102), 200 ms margin.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -304,6 +322,8 @@ RELATIONS:
   VALUE: BTMS-SYS-401
 - TYPE: Parent
   VALUE: BTMS-SYS-407
+- TYPE: Parent
+  VALUE: BTMS-SYS-412
 
 [REQUIREMENT]
 UID: BTMS-SYS-102
@@ -325,10 +345,10 @@ RELATIONS:
 UID: BTMS-SYS-103
 TITLE: PumpCommand interface
 STATEMENT: >>>
-The Cooldown block shall send PumpCommand (target coolant flow in l/min, 0 to 12) to the coolant pump every 100 ms.
+The Cooldown block shall send PumpCommand (target coolant flow in l/min, 0 to 34) to the coolant pump every 100 ms.
 <<<
 RATIONALE: >>>
-Interface requirement for the outgoing flow PumpCommand ('control signal' in the IBD).
+Changed by CR-01: old range 0 to 12 l/min. Interface requirement for the outgoing flow PumpCommand ('control signal' in the IBD); range follows BTMS-SYS-101.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -378,6 +398,34 @@ VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
   VALUE: BTMS-STK-105
+
+[REQUIREMENT]
+UID: BTMS-SYS-107
+TITLE: Chiller during fast charging
+STATEMENT: >>>
+While DC fast charging is active, when CoolingRequest is above 50 %, the Cooldown block shall switch on the chiller.
+<<<
+RATIONALE: >>>
+A radiator can only cool the coolant to above ambient temperature. At 40 °C ambient (BTMS-SYS-001) it cannot hold the battery at 35 °C, so the 10 kW of BTMS-SYS-412 must go through a chiller in the air-conditioning refrigerant circuit.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-412
+
+[REQUIREMENT]
+UID: BTMS-SYS-108
+TITLE: ChillerCommand interface
+STATEMENT: >>>
+The Cooldown block shall send ChillerCommand (on/off, requested cooling power in kW, 0 to 10) to the chiller every 100 ms.
+<<<
+RATIONALE: >>>
+Interface requirement for the new outgoing flow ChillerCommand; 10 kW from BTMS-SYS-412.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-107
 
 [[/SECTION]]
 
@@ -468,7 +516,7 @@ TITLE: Thermal Runaways
 
 [TEXT]
 STATEMENT: >>>
-Job: detects overtemperature and thermal runaway, warns the driver and requests the high-voltage shutdown. Outgoing flows: ShutdownRequest, ThermalWarning. Vertical slice: BTMS-STK-106 → BTMS-SYS-303 → BTMS-SW-001 / BTMS-SW-002 / BTMS-HW-203 / BTMS-HW-503 → BTMS-UNIT-001 to BTMS-UNIT-004.
+Job: detects overtemperature, thermal runaway and single-cell thermal events, warns the driver and requests the high-voltage shutdown. Incoming flows: BatteryTemp, PackPressure, CellVoltages. Outgoing flows: ShutdownRequest, ThermalWarning. Vertical slice: BTMS-STK-106 → BTMS-SYS-303 → BTMS-SW-001 / BTMS-SW-002 / BTMS-HW-203 / BTMS-HW-503 → BTMS-UNIT-001 to BTMS-UNIT-004.
 <<<
 
 [REQUIREMENT]
@@ -578,6 +626,8 @@ RELATIONS:
   VALUE: BTMS-SYS-305
 - TYPE: Parent
   VALUE: BTMS-SYS-306
+- TYPE: Parent
+  VALUE: BTMS-SYS-312
 
 [REQUIREMENT]
 UID: BTMS-SYS-308
@@ -620,6 +670,64 @@ VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
   VALUE: BTMS-STK-106
+
+[REQUIREMENT]
+UID: BTMS-SYS-311
+TITLE: Thermal event warning time
+STATEMENT: >>>
+If a thermal event occurs in a single cell, then the BTMS shall warn the occupants at least 5 min before a hazardous situation arises in the passenger compartment.
+<<<
+RATIONALE: >>>
+Budget from the first gas venting of a cell (t0): pressure detection and warning set ≤ 1 s (BTMS-SW-009), CAN 100 ms (BTMS-SW-005), display 200 ms (BTMS-HW-702, BTMS-HW-703) → occupants warned by t0 + 1.3 s. The battery keeps the hazard out of the cabin until t0 + 6 min (BTMS-HW-507) → warning time ≥ 6 min − 1.3 s = 5 min 58.7 s, 58.7 s margin. The temperature path (1 °C/s or 80 °C, BTMS-SYS-303, BTMS-SYS-305) alone cannot guarantee this: there is one sensor per 12-cell module (BTMS-HW-505), and heat crosses the cell stack at only about 0.7 W/(m·K) through-plane [Chalmers pouch cell measurement], so the module sensor sees a single-cell event late, possibly only when propagation has started.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-402
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+
+[REQUIREMENT]
+UID: BTMS-SYS-312
+TITLE: Thermal event warning
+STATEMENT: >>>
+When the Thermal Runaways block detects a thermal event, it shall set ThermalWarning to 'runaway' within 100 ms.
+<<<
+RATIONALE: >>>
+Uses the existing 'runaway' level, so display and CAN message (BTMS-SYS-307, BTMS-HW-702, BTMS-HW-703) need no change. Part of the 1.3 s budget of BTMS-SYS-311.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-311
+
+[REQUIREMENT]
+UID: BTMS-SYS-313
+TITLE: Thermal event detection by pack pressure
+STATEMENT: >>>
+If the gas pressure inside the battery housing rises by more than 3 kPa within 1 s, then the Thermal Runaways block shall detect a thermal event within 1 s.
+<<<
+RATIONALE: >>>
+A venting cell releases gas into the closed battery housing long before the module temperature sensor reacts; pack pressure monitoring for this is established practice (e.g. US patents 8 313 850 and 9 083 064). Altitude and temperature change the pressure only over minutes. 3 kPa is an assumed threshold, to be set in the pack venting test.
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-311
+
+[REQUIREMENT]
+UID: BTMS-SYS-314
+TITLE: Thermal event detection by cell voltage
+STATEMENT: >>>
+If any cell voltage falls more than 0.5 V below the mean cell voltage, then the Thermal Runaways block shall detect a thermal event within 1 s.
+<<<
+RATIONALE: >>>
+An internal short, the initiating case of the GTR 20 thermal propagation requirement, collapses the cell voltage, often before venting. 0.5 V is far above normal cell imbalance (assumed below 50 mV in a balanced pack).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-311
 
 [[/SECTION]]
 
