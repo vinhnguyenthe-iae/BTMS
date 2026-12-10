@@ -12,7 +12,6 @@ BTMS/
 ├── README.md
 ├── model/
 │   ├── BTMS_SysML_models.gaphor   # SysML model (Gaphor 3.3)
-│   ├── AEB_SysML_models.gaphor    # instructor's AEB example model
 │   └── docs/                      # StrictDoc requirements (master)
 │       ├── strictdoc.toml
 │       ├── course.sgra            # shared course grammar – do not edit
@@ -20,7 +19,7 @@ BTMS/
 │       ├── btms_system.sdoc       # BTMS-SYS-nnn (one section per logical block)
 │       ├── btms_component.sdoc    # BTMS-HW-nnn / BTMS-SW-nnn (one section per physical component)
 │       └── btms_unit.sdoc         # BTMS-UNIT-nnn (vertical slice)
-└── pdfs/                          # course handouts and group material
+└── pdfs/                          # practical handouts and group material
 ```
 
 ## SysML model (Gaphor)

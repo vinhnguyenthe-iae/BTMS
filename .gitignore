@@ -12,3 +12,10 @@ sdoc2gaphor.log
 
 # local backups
 model/backup_*/
+
+# kept locally, not in the repository
+model/AEB_SysML_models.gaphor
+pdfs/VL*.pdf
+
+# Office lock files
+~$*
