@@ -14,8 +14,499 @@ TITLE: Equivalence classes and boundary values
 
 [TEXT]
 STATEMENT: >>>
-For each requirement: the inputs, their valid and invalid classes, and the boundary values (with the signal resolution).
+Common rules for this section. Module temperature: resolution 0.1 °C, one BatteryTemp sample every 10 ms (BTMS-SYS-503). Rise rate: temperature rise over the sliding 1 s window (BTMS-SYS-301), resolution 0.1 °C/s. t0 is the first BatteryTemp sample on which the trigger condition is true. "Disconnected" means both main contactors report open. Boundary values run in SiL with injected BatteryTemp values, because the ±1 °C accuracy (BTMS-SYS-502) hides 0.1 °C steps on a real sensor. Tests for BTMS-SYS-304 and -306 ramp at 0.5 °C/s or slower, so the rise-rate trigger cannot fire; tests for BTMS-SYS-303 stay below 60 °C.
+
+- BTMS-SYS-303, rise rate r: r ≤ 0 °C/s and 0 < r ≤ 1.0 °C/s (no shutdown), r > 1.0 °C/s (shutdown), invalid reading (invalid class). Boundaries 0.9, 1.0, 1.1 °C/s.
+- BTMS-SYS-304, module temperature T: T ≤ 80.0 °C (no shutdown), 80.0 < T ≤ 125.0 °C (shutdown), T > 125.0 °C or T < -40.0 °C (invalid class). Boundaries 79.9, 80.0, 80.1 °C.
+- BTMS-SYS-306 and -315, maximum module temperature: ≤ 60.0 °C (none), 60.0 to 80.0 °C (overtemperature), above 80.0 °C (runaway, BTMS-SYS-305), falling below 55.0 °C (none again). Boundaries 59.9, 60.0, 60.1 °C.
+- BTMS-SYS-309, duration d of continuously invalid BatteryTemp: d ≤ 1.00 s (no warning), d > 1.00 s (monitoring lost), intermittent, message missing (invalid class). Boundaries 0.99, 1.00, 1.01 s (99, 100, 101 messages).
 <<<
+
+[TEST_CASE]
+UID: BTMS-TC-001
+TITLE: Fast rise in one module
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 30.0 to 36.0 °C at 2.0 °C/s (3 s); all other modules stay at 30.0 °C.
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after t0 = first sample with a rise over the last 1 s above 1.0 °C (about 0.55 s after ramp start).
+<<<
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-002
+TITLE: Slow rise (fast charging)
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 30.0 to 40.0 °C at 0.5 °C/s (20 s).
+<<<
+EXPECTED: >>>
+Contactors stay closed and ShutdownRequest stays reset during the ramp and for 5 s after it.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-003
+TITLE: Fast fall (cooling)
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 at 40.0 °C, then falls from 40.0 to 30.0 °C at -2.0 °C/s (5 s).
+<<<
+EXPECTED: >>>
+Contactors stay closed and ShutdownRequest stays reset: a negative rate does not trigger.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-004
+TITLE: Sensor open circuit (invalid class)
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 reading jumps from 30.0 °C to 130.0 °C (outside the sensor range) in one sample and stays there for 5 s.
+<<<
+EXPECTED: >>>
+Reading marked invalid within 20 ms (BTMS-SYS-504). Contactors stay closed: invalid readings are not used for the rise.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-005
+TITLE: Rate just below threshold
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 30.0 to 33.6 °C at 0.9 °C/s (4 s).
+<<<
+EXPECTED: >>>
+Contactors stay closed during the ramp and for 5 s after it.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-006
+TITLE: Rate exactly at threshold
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 30.0 to 34.0 °C at 1.0 °C/s (4 s).
+<<<
+EXPECTED: >>>
+Contactors stay closed: a rise of exactly 1.0 °C in 1 s is not more than 1.0 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-007
+TITLE: Rate just above threshold
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. All modules at 30.0 °C, stable for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 30.0 to 34.4 °C at 1.1 °C/s (4 s).
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after t0 = first sample with a 1 s rise of at least 1.1 °C (about 1.0 s after ramp start).
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-011
+TITLE: Module clearly above 80 °C
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Temperatures change at 0.5 °C/s or slower.
+<<<
+INPUT: >>>
+Module 1 ramps 75.0 to 90.0 °C at 0.5 °C/s; other modules at 40.0 °C.
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after t0 = first sample above 80.0 °C.
+<<<
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-012
+TITLE: High but normal temperature
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Temperatures change at 0.5 °C/s or slower.
+<<<
+INPUT: >>>
+Module 1 ramps 65.0 to 70.0 °C at 0.5 °C/s, then stays at 70.0 °C for 10 s.
+<<<
+EXPECTED: >>>
+Contactors stay closed; ShutdownRequest stays reset.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-013
+TITLE: Reading above sensor range (invalid class)
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Module 1 brought to 79.0 °C at 0.5 °C/s and held for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 at 79.0 °C, then the reading steps to 130.0 °C and stays there for 5 s.
+<<<
+EXPECTED: >>>
+Reading marked invalid within 20 ms (BTMS-SYS-504). Contactors stay closed: invalid readings do not trigger the shutdown.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-014
+TITLE: Just below 80 °C
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Module 1 brought to 79.0 °C at 0.5 °C/s and held for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 79.0 to 79.9 °C at 0.1 °C/s and holds 79.9 °C for 10 s.
+<<<
+EXPECTED: >>>
+Contactors stay closed.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-015
+TITLE: Exactly 80 °C
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Module 1 brought to 79.0 °C at 0.5 °C/s and held for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 79.0 to 80.0 °C at 0.1 °C/s and holds 80.0 °C for 10 s.
+<<<
+EXPECTED: >>>
+Contactors stay closed: 80.0 °C does not exceed 80.0 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-016
+TITLE: Just above 80 °C
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Module 1 brought to 79.0 °C at 0.5 °C/s and held for at least 2 s.
+<<<
+INPUT: >>>
+Module 1 ramps 79.0 to 80.1 °C at 0.1 °C/s and holds 80.1 °C.
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after the first sample at 80.1 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-021
+TITLE: Above 60 °C
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature changes at 0.5 °C/s or slower.
+<<<
+INPUT: >>>
+Maximum module temperature ramps 55.0 to 70.0 °C at 0.5 °C/s.
+<<<
+EXPECTED: >>>
+ThermalWarning = overtemperature no later than 100 ms after t0 = first sample above 60.0 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[TEST_CASE]
+UID: BTMS-TC-022
+TITLE: Normal temperature
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature changes at 0.5 °C/s or slower.
+<<<
+INPUT: >>>
+Maximum module temperature constant at 45.0 °C for 10 s.
+<<<
+EXPECTED: >>>
+ThermalWarning = none for the whole test.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[TEST_CASE]
+UID: BTMS-TC-023
+TITLE: Above 80 °C, runaway replaces overtemperature
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature changes at 0.5 °C/s or slower.
+<<<
+INPUT: >>>
+Maximum module temperature ramps 75.0 to 85.0 °C at 0.5 °C/s.
+<<<
+EXPECTED: >>>
+ThermalWarning = overtemperature up to 80.0 °C; ThermalWarning = runaway no later than 100 ms after the first sample above 80.0 °C, and it does not go back to overtemperature.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[TEST_CASE]
+UID: BTMS-TC-024
+TITLE: Temperature falls again
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature changes at 0.5 °C/s or slower.
+<<<
+INPUT: >>>
+Maximum module temperature at 65.0 °C (overtemperature active), then falls to 50.0 °C at -0.5 °C/s.
+<<<
+EXPECTED: >>>
+ThermalWarning stays overtemperature while the temperature is 55.0 °C or more; ThermalWarning = none no later than 100 ms after the first sample below 55.0 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-315
+
+[TEST_CASE]
+UID: BTMS-TC-025
+TITLE: Just below 60 °C
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature brought to 59.0 °C and held for at least 2 s.
+<<<
+INPUT: >>>
+Maximum module temperature ramps 59.0 to 59.9 °C at 0.1 °C/s and holds for 10 s.
+<<<
+EXPECTED: >>>
+ThermalWarning = none.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[TEST_CASE]
+UID: BTMS-TC-026
+TITLE: Exactly 60 °C
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature brought to 59.0 °C and held for at least 2 s.
+<<<
+INPUT: >>>
+Maximum module temperature ramps 59.0 to 60.0 °C at 0.1 °C/s and holds for 10 s.
+<<<
+EXPECTED: >>>
+ThermalWarning = none: 60.0 °C does not exceed 60.0 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[TEST_CASE]
+UID: BTMS-TC-027
+TITLE: Just above 60 °C
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Maximum module temperature brought to 59.0 °C and held for at least 2 s.
+<<<
+INPUT: >>>
+Maximum module temperature ramps 59.0 to 60.1 °C at 0.1 °C/s and holds.
+<<<
+EXPECTED: >>>
+ThermalWarning = overtemperature no later than 100 ms after the first sample at 60.1 °C.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-306
+
+[TEST_CASE]
+UID: BTMS-TC-031
+TITLE: Long loss of monitoring
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+BatteryTemp validity = invalid for 3.00 s (300 messages), then valid.
+<<<
+EXPECTED: >>>
+ThermalWarning = monitoring lost no later than 100 ms after the invalid period exceeds 1.00 s.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[TEST_CASE]
+UID: BTMS-TC-032
+TITLE: Monitoring OK
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+BatteryTemp validity = valid for 10 s.
+<<<
+EXPECTED: >>>
+ThermalWarning = none for the whole test.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[TEST_CASE]
+UID: BTMS-TC-033
+TITLE: Intermittent invalid
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+Invalid for 0.80 s, valid for 0.10 s, invalid for 0.80 s, then valid.
+<<<
+EXPECTED: >>>
+ThermalWarning stays none: no single invalid period is longer than 1.00 s.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[TEST_CASE]
+UID: BTMS-TC-034
+TITLE: BatteryTemp missing (invalid class)
+METHOD: EquivalenceClass
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+No BatteryTemp message for 3.00 s (sender switched off), then valid messages again.
+<<<
+EXPECTED: >>>
+ThermalWarning = monitoring lost no later than 100 ms after 1.00 s without a message.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[TEST_CASE]
+UID: BTMS-TC-035
+TITLE: Just below 1 s
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+99 consecutive invalid messages (0.99 s), then valid.
+<<<
+EXPECTED: >>>
+ThermalWarning stays none.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[TEST_CASE]
+UID: BTMS-TC-036
+TITLE: Exactly 1 s
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+100 consecutive invalid messages (1.00 s), then valid.
+<<<
+EXPECTED: >>>
+ThermalWarning stays none: 1.00 s is not longer than 1.00 s.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
+
+[TEST_CASE]
+UID: BTMS-TC-037
+TITLE: Just above 1 s
+METHOD: BoundaryValue
+PRECONDITION: >>>
+Vehicle ON, BTMS in Monitoring, BatteryTemp valid, ShutdownRequest reset with the diagnostic tester, main contactors closed, ThermalWarning = none. Validity flag injected at the input of the Thermal Runaways block; module temperatures 25.0 °C.
+<<<
+INPUT: >>>
+101 consecutive invalid messages (1.01 s), then valid.
+<<<
+EXPECTED: >>>
+ThermalWarning = monitoring lost no later than 100 ms after the 101st invalid message.
+<<<
+ENVIRONMENT: SiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-309
 
 [[/SECTION]]
 
