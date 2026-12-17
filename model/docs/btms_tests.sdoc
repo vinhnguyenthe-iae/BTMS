@@ -1,12 +1,12 @@
 [DOCUMENT]
-TITLE: FN System Tests
+TITLE: BTMS System Tests
 
 [GRAMMAR]
 IMPORT_FROM_FILE: course.sgra
 
 [TEXT]
 STATEMENT: >>>
-System test specification for the slice "(name your slice)". Every TEST_CASE has the SYS requirement it verifies as its Parent. IDs: FN-TC-nnn. Methods: EquivalenceClass, BoundaryValue, Pairwise, Scenario.
+System test specification for the slice "Thermal runaway shutdown" (BTMS-STK-106). Every TEST_CASE has the SYS requirement it verifies as its Parent. IDs: BTMS-TC-nnn. Methods: EquivalenceClass, BoundaryValue, Pairwise, Scenario.
 <<<
 
 [[SECTION]]
@@ -24,7 +24,102 @@ TITLE: Logical scenario
 
 [TEXT]
 STATEMENT: >>>
-The logical scenario: 3 to 4 parameters with their value ranges, split into classes. Then the concrete scenarios from a pairwise table, one TEST_CASE each, METHOD Scenario or Pairwise.
+Functional scenario: while the vehicle is driving or charging, one battery module goes into thermal runaway, and the BTMS disconnects the high-voltage battery.
+
+Parameters and classes (logical scenario):
+
+- A, operating mode: driving (about 100 A HV current), AC charging 11 kW (about 16 A), DC fast charging 350 kW (about 500 A, BTMS-SYS-412).
+- B, ambient temperature of ECU and contactor box: -20 °C, 20 °C, 40 °C (BTMS-SYS-001). The modules start at 10.0 °C, 25.0 °C and 35.0 °C.
+- C, runaway trigger: slow (0.5 °C/s up to 90 °C, fires BTMS-SYS-304), fast (2.0 °C/s by 6 °C, stays below 60 °C, fires BTMS-SYS-303), both (2.0 °C/s up to 90 °C, BTMS-SYS-303 fires first).
+- D, 12 V supply voltage: 9.0 V, 12.0 V, 16.0 V (BTMS-HW-603).
+
+All combinations: 81. Pairwise with the L9 table: 9 concrete scenarios. Pass criterion in every row: both main contactors open within 300 ms after t0, the first BatteryTemp sample on which the trigger condition is true. Test case BTMS-TC-04n is row n of the table.
+
+== ================ ======= ======= ======
+#  Mode             Ambient Trigger Supply
+== ================ ======= ======= ======
+1  Driving          -20 °C  Slow    9.0 V
+2  Driving          20 °C   Fast    12.0 V
+3  Driving          40 °C   Both    16.0 V
+4  AC charging      -20 °C  Fast    16.0 V
+5  AC charging      20 °C   Both    9.0 V
+6  AC charging      40 °C   Slow    12.0 V
+7  DC fast charging -20 °C  Both    12.0 V
+8  DC fast charging 20 °C   Slow    16.0 V
+9  DC fast charging 40 °C   Fast    9.0 V
+== ================ ======= ======= ======
 <<<
+
+[TEST_CASE]
+UID: BTMS-TC-041
+TITLE: Row 1: driving, -20 °C, slow, 9 V
+METHOD: Pairwise
+PRECONDITION: >>>
+HiL with the real ECU and the real contactor box in a climate chamber at the ambient temperature of the row for at least 2 h; 12 V supply from a lab power supply at the row's voltage; HV side on a battery emulator carrying the row's current; module temperatures injected at the sensor inputs; all modules valid at the row's start temperature for at least 2 s; ShutdownRequest reset; main contactors closed.
+<<<
+INPUT: >>>
+Driving, HV current 100 A. Ambient -20 °C, all modules 10.0 °C. Supply 9.0 V. Module 1 ramps 10.0 to 90.0 °C at 0.5 °C/s (160 s); the other modules stay at 10.0 °C.
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after t0 = first sample above 80.0 °C (about 140 s after ramp start). Contactors still closed before t0.
+<<<
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-304
+
+[TEST_CASE]
+UID: BTMS-TC-044
+TITLE: Row 4: AC charging, -20 °C, fast, 16 V
+METHOD: Pairwise
+PRECONDITION: >>>
+HiL with the real ECU and the real contactor box in a climate chamber at the ambient temperature of the row for at least 2 h; 12 V supply from a lab power supply at the row's voltage; HV side on a battery emulator carrying the row's current; module temperatures injected at the sensor inputs; all modules valid at the row's start temperature for at least 2 s; ShutdownRequest reset; main contactors closed.
+<<<
+INPUT: >>>
+AC charging 11 kW, HV current 16 A. Ambient -20 °C, all modules 10.0 °C. Supply 16.0 V. Module 1 rises 10.0 to 16.0 °C at 2.0 °C/s (3 s), then holds.
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after t0 = first sample with a rise over the last 1 s above 1.0 °C (about 0.55 s after ramp start).
+<<<
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-045
+TITLE: Row 5: AC charging, 20 °C, both, 9 V
+METHOD: Pairwise
+PRECONDITION: >>>
+HiL with the real ECU and the real contactor box in a climate chamber at the ambient temperature of the row for at least 2 h; 12 V supply from a lab power supply at the row's voltage; HV side on a battery emulator carrying the row's current; module temperatures injected at the sensor inputs; all modules valid at the row's start temperature for at least 2 s; ShutdownRequest reset; main contactors closed.
+<<<
+INPUT: >>>
+AC charging 11 kW, HV current 16 A. Ambient 20 °C, all modules 25.0 °C. Supply 9.0 V. Module 1 rises 25.0 to 90.0 °C at 2.0 °C/s (32.5 s).
+<<<
+EXPECTED: >>>
+Both main contactors open no later than 300 ms after t0 = first sample with a rise over the last 1 s above 1.0 °C (about 0.55 s after ramp start). They stay open when the module passes 80 °C later.
+<<<
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
+
+[TEST_CASE]
+UID: BTMS-TC-049
+TITLE: Row 9: DC 350 kW, 40 °C, fast, 9 V
+METHOD: Pairwise
+PRECONDITION: >>>
+HiL with the real ECU and the real contactor box in a climate chamber at the ambient temperature of the row for at least 2 h; 12 V supply from a lab power supply at the row's voltage; HV side on a battery emulator carrying the row's current; module temperatures injected at the sensor inputs; all modules valid at the row's start temperature for at least 2 s; ShutdownRequest reset; main contactors closed.
+<<<
+INPUT: >>>
+DC fast charging 350 kW, HV current 500 A. Ambient 40 °C, all modules 35.0 °C. Supply 9.0 V. Module 1 rises 35.0 to 41.0 °C at 2.0 °C/s (3 s), then holds.
+<<<
+EXPECTED: >>>
+Both main contactors open under 500 A no later than 300 ms after t0 = first sample with a rise over the last 1 s above 1.0 °C (about 0.55 s after ramp start).
+<<<
+ENVIRONMENT: HiL
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-SYS-303
 
 [[/SECTION]]
