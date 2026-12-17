@@ -1,0 +1,30 @@
+[DOCUMENT]
+TITLE: FN System Tests
+
+[GRAMMAR]
+IMPORT_FROM_FILE: course.sgra
+
+[TEXT]
+STATEMENT: >>>
+System test specification for the slice "(name your slice)". Every TEST_CASE has the SYS requirement it verifies as its Parent. IDs: FN-TC-nnn. Methods: EquivalenceClass, BoundaryValue, Pairwise, Scenario.
+<<<
+
+[[SECTION]]
+TITLE: Equivalence classes and boundary values
+
+[TEXT]
+STATEMENT: >>>
+For each requirement: the inputs, their valid and invalid classes, and the boundary values (with the signal resolution).
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Logical scenario
+
+[TEXT]
+STATEMENT: >>>
+The logical scenario: 3 to 4 parameters with their value ranges, split into classes. Then the concrete scenarios from a pairwise table, one TEST_CASE each, METHOD Scenario or Pairwise.
+<<<
+
+[[/SECTION]]
