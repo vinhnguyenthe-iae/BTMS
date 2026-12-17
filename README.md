@@ -31,7 +31,7 @@ Open `model/BTMS_SysML_models.gaphor` with [Gaphor](https://gaphor.org) 3.3 or l
 | Package | Content |
 |---|---|
 | 1. Context & Use Cases | Actors (driver, service technician, battery design team, suppliers) and use cases (normal operation, charging, winter operation, thermal runaway, maintenance) |
-| 2. Requirements | All 131 requirements synced from StrictDoc with «deriveReqt» links; one requirement diagram per logical block, a stakeholder overview, the vertical slice and the CR-01 impact view with «satisfy» links |
+| 2. Requirements | All 133 requirements synced from StrictDoc with «deriveReqt» links; one requirement diagram per logical block, a stakeholder overview, the vertical slice and the CR-01 impact view with «satisfy» links |
 | 3. Structure | Block definition diagram and IBD of the physical architecture (battery, thermal sensor, controlling ECU, coolant pump, coolant tank, radiator with cooling fan, display; blocks for chiller and pack pressure sensor added by CR-01); logical blocks in *Logical blocks* |
 | 4. Behaviour | State machine: Vehicle ON → Initialization → Standby/Monitoring ↔ Cooling / Heating, Fault |
 
@@ -44,7 +44,7 @@ ID scheme `BTMS-<LEVEL>-nnn`; IDs are never reused or renumbered.
 | Level | ID | Written against | Count |
 |---|---|---|---|
 | Stakeholder | BTMS-STK-nnn | Stakeholders from Practical 1 | 23 (1 obsolete) |
-| System | BTMS-SYS-nnn | Logical blocks and their flows | 53 |
+| System | BTMS-SYS-nnn | Logical blocks and their flows | 55 |
 | Component | BTMS-HW-nnn / BTMS-SW-nnn | Physical components | 40 HW / 10 SW |
 | Unit | BTMS-UNIT-nnn | Software units of the vertical slice | 5 |
 
@@ -91,7 +91,7 @@ Every push to `main` runs `.github/workflows/strictdoc.yml`. The workflow export
 | Keep Battery Temperature | compares BatteryTemp with the temperature thresholds and decides whether cooling or heating is needed | 13 | 1 |
 | Cooldown | turns CoolingRequest into coolant flow through the battery, air flow through the radiator and, during fast charging, chiller cooling | 8 | 1 |
 | Heatup | warms the battery when HeatingRequest is active | 5 | 2 |
-| Thermal Runaways | detects overtemperature, thermal runaway and single-cell thermal events, warns the driver and requests the high-voltage shutdown | 14 | 6 |
+| Thermal Runaways | detects overtemperature, thermal runaway and single-cell thermal events, warns the driver and requests the high-voltage shutdown | 16 | 6 |
 | Diagnostics and Information | stores faults, answers the diagnostic tester and provides the thermal state to the display and the vehicle network | 8 | 1 |
 
 | Physical component | SW/HW |

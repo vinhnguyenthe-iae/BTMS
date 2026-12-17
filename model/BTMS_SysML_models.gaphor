@@ -228,6 +228,8 @@
 <ref refid="9a7a3f44-f489-11f1-bff7-13a97c492af3"/>
 <ref refid="9a7a40a2-f489-11f1-bff7-13a97c492af3"/>
 <ref refid="9a7a44ee-f489-11f1-bff7-13a97c492af3"/>
+<ref refid="b7ac7216-fa0c-11f1-961a-33d7536f0a36"/>
+<ref refid="b7ac75ea-fa0c-11f1-961a-33d7536f0a36"/>
 </reflist>
 </ownedType>
 <owningPackage>
@@ -375,6 +377,8 @@
 <ref refid="9a7a3f44-f489-11f1-bff7-13a97c492af3"/>
 <ref refid="9a7a40a2-f489-11f1-bff7-13a97c492af3"/>
 <ref refid="9a7a44ee-f489-11f1-bff7-13a97c492af3"/>
+<ref refid="b7ac7216-fa0c-11f1-961a-33d7536f0a36"/>
+<ref refid="b7ac75ea-fa0c-11f1-961a-33d7536f0a36"/>
 </reflist>
 </packagedElement>
 <presentation>
@@ -5310,7 +5314,7 @@
 </reflist>
 </targetDirectedRelationshipPropertyPath_>
 <text>
-<val>If the temperature of any module exceeds 80 °C, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.</val>
+<val>If the temperature of any module exceeds 80.0 °C, then the BTMS shall open the main contactors within 300 ms of the first BatteryTemp sample above 80.0 °C. Readings marked invalid (BTMS-SYS-504) shall not trigger this shutdown.</val>
 </text>
 </SysML:Requirement>
 <SysML:RequirementItem id="86c6bbba-ebe6-11f1-b191-b48c9d5c2bf4">
@@ -5364,7 +5368,7 @@
 </reflist>
 </targetDirectedRelationshipPropertyPath_>
 <text>
-<val>If the temperature of any module rises faster than 1 °C/s over 1 s, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.</val>
+<val>If the temperature of any module rises by more than 1.0 °C within the sliding 1 s window of BTMS-SYS-301, then the BTMS shall open the main contactors within 300 ms of the first BatteryTemp sample that shows this rise. Readings marked invalid (BTMS-SYS-504) shall not be used for the rise.</val>
 </text>
 </SysML:Requirement>
 <SysML:RequirementItem id="af28618a-ebe6-11f1-9b67-b48c9d5c2bf4">
@@ -7225,7 +7229,7 @@
 </reflist>
 </targetDirectedRelationshipPropertyPath_>
 <text>
-<val>The Temperature Check block shall send BatteryTemp (maximum, minimum and mean module temperature in °C, validity flag) to Keep Battery Temperature and Thermal Runaways every 10 ms.</val>
+<val>The Temperature Check block shall send BatteryTemp (maximum, minimum and mean module temperature in °C with a resolution of 0.1 °C, validity flag) to Keep Battery Temperature and Thermal Runaways every 10 ms.</val>
 </text>
 </SysML:Requirement>
 <SysML:Requirement id="da15b4c6-f3a8-11f1-ba75-3def50050db6">
@@ -7947,7 +7951,7 @@
 </reflist>
 </targetDirectedRelationshipPropertyPath_>
 <text>
-<val>When the maximum module temperature exceeds 60 °C, the Thermal Runaways block shall set ThermalWarning to 'overtemperature' within 100 ms.</val>
+<val>While no thermal runaway is detected, when the maximum module temperature exceeds 60.0 °C, the Thermal Runaways block shall set ThermalWarning to 'overtemperature' within 100 ms.</val>
 </text>
 </SysML:Requirement>
 <SysML:Requirement id="da15c204-f3a8-11f1-ba75-3def50050db6">
@@ -8030,7 +8034,7 @@
 </reflist>
 </targetDirectedRelationshipPropertyPath_>
 <text>
-<val>If BatteryTemp is invalid for longer than 1 s, then the Thermal Runaways block shall set ThermalWarning to 'monitoring lost'.</val>
+<val>If BatteryTemp is continuously invalid or not received for longer than 1.00 s, then the Thermal Runaways block shall set ThermalWarning to 'monitoring lost' within 100 ms.</val>
 </text>
 </SysML:Requirement>
 <SysML:Requirement id="da15c38a-f3a8-11f1-ba75-3def50050db6">
@@ -21940,5 +21944,65 @@
 <ref refid="9a7ffe5c-f489-11f1-bff7-13a97c492af3"/>
 </tail-connection>
 </SysML:SatisfyItem>
+<SysML:Requirement id="b7ac7216-fa0c-11f1-961a-33d7536f0a36">
+<externalId>
+<val>BTMS-SYS-315</val>
+</externalId>
+<name>
+<val>Overtemperature warning end</val>
+</name>
+<owningPackage>
+<ref refid="658aa470-6714-11ec-ba25-0456e5e540ed"/>
+</owningPackage>
+<package>
+<ref refid="658aa470-6714-11ec-ba25-0456e5e540ed"/>
+</package>
+<targetDirectedRelationshipPropertyPath_>
+<reflist>
+<ref refid="b7ac7752-fa0c-11f1-961a-33d7536f0a36"/>
+</reflist>
+</targetDirectedRelationshipPropertyPath_>
+<text>
+<val>When the maximum module temperature falls below 55.0 °C, the Thermal Runaways block shall change ThermalWarning from 'overtemperature' to 'none' within 100 ms.</val>
+</text>
+</SysML:Requirement>
+<SysML:Requirement id="b7ac75ea-fa0c-11f1-961a-33d7536f0a36">
+<externalId>
+<val>BTMS-SYS-316</val>
+</externalId>
+<name>
+<val>Monitoring lost warning end</val>
+</name>
+<owningPackage>
+<ref refid="658aa470-6714-11ec-ba25-0456e5e540ed"/>
+</owningPackage>
+<package>
+<ref refid="658aa470-6714-11ec-ba25-0456e5e540ed"/>
+</package>
+<targetDirectedRelationshipPropertyPath_>
+<reflist>
+<ref refid="b7ac77d4-fa0c-11f1-961a-33d7536f0a36"/>
+</reflist>
+</targetDirectedRelationshipPropertyPath_>
+<text>
+<val>If BatteryTemp has been continuously valid for longer than 1.00 s after ThermalWarning was set to 'monitoring lost', then the Thermal Runaways block shall withdraw 'monitoring lost' from ThermalWarning within 100 ms.</val>
+</text>
+</SysML:Requirement>
+<SysML:DeriveReqt id="b7ac7752-fa0c-11f1-961a-33d7536f0a36">
+<sourceContext>
+<ref refid="da15ac42-f3a8-11f1-ba75-3def50050db6"/>
+</sourceContext>
+<targetContext>
+<ref refid="b7ac7216-fa0c-11f1-961a-33d7536f0a36"/>
+</targetContext>
+</SysML:DeriveReqt>
+<SysML:DeriveReqt id="b7ac77d4-fa0c-11f1-961a-33d7536f0a36">
+<sourceContext>
+<ref refid="da15ac42-f3a8-11f1-ba75-3def50050db6"/>
+</sourceContext>
+<targetContext>
+<ref refid="b7ac75ea-fa0c-11f1-961a-33d7536f0a36"/>
+</targetContext>
+</SysML:DeriveReqt>
 </model>
 </gaphor>

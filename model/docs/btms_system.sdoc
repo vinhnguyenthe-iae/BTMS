@@ -53,10 +53,10 @@ RELATIONS:
 UID: BTMS-SYS-503
 TITLE: BatteryTemp interface
 STATEMENT: >>>
-The Temperature Check block shall send BatteryTemp (maximum, minimum and mean module temperature in °C, validity flag) to Keep Battery Temperature and Thermal Runaways every 10 ms.
+The Temperature Check block shall send BatteryTemp (maximum, minimum and mean module temperature in °C with a resolution of 0.1 °C, validity flag) to Keep Battery Temperature and Thermal Runaways every 10 ms.
 <<<
 RATIONALE: >>>
-Interface requirement for the outgoing flow BatteryTemp; rate equals the sampling rate of BTMS-SYS-501.
+Changed in Practical 5: was 'The Temperature Check block shall send BatteryTemp (maximum, minimum and mean module temperature in °C, validity flag) to Keep Battery Temperature and Thermal Runaways every 10 ms.' No resolution was given, so the boundary values of BTMS-SYS-303, -304 and -306 could not be chosen. 0.1 °C matches the sensor noise of BTMS-HW-201 (σ ≤ 0.1 °C). Interface requirement for the outgoing flow BatteryTemp; rate equals the sampling rate of BTMS-SYS-501.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -553,10 +553,10 @@ RELATIONS:
 UID: BTMS-SYS-303
 TITLE: Shutdown on temperature rise rate
 STATEMENT: >>>
-If the temperature of any module rises faster than 1 °C/s over 1 s, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.
+If the temperature of any module rises by more than 1.0 °C within the sliding 1 s window of BTMS-SYS-301, then the BTMS shall open the main contactors within 300 ms of the first BatteryTemp sample that shows this rise. Readings marked invalid (BTMS-SYS-504) shall not be used for the rise.
 <<<
 RATIONALE: >>>
-1 °C/s from the group's thermal runaway analysis (former model ID BTMS-SYS-005). Budget: 10 ms sensor (BTMS-HW-203), 100 ms detection on the ECU (BTMS-SW-001), 10 ms CAN transmission (BTMS-SW-002), 100 ms contactor opening (BTMS-HW-503); 220 ms in total, 80 ms margin.
+Changed in Practical 5: was 'If the temperature of any module rises faster than 1 °C/s over 1 s, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.' The start of the 300 ms, the observable output and the handling of invalid readings were undefined. 1 °C/s from the group's thermal runaway analysis (former model ID BTMS-SYS-005). Budget: 10 ms sensor (BTMS-HW-203), 100 ms detection on the ECU (BTMS-SW-001), 10 ms CAN transmission (BTMS-SW-002), 100 ms contactor opening (BTMS-HW-503); 220 ms in total, 80 ms margin.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -569,10 +569,10 @@ RELATIONS:
 UID: BTMS-SYS-304
 TITLE: Shutdown on overtemperature
 STATEMENT: >>>
-If the temperature of any module exceeds 80 °C, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.
+If the temperature of any module exceeds 80.0 °C, then the BTMS shall open the main contactors within 300 ms of the first BatteryTemp sample above 80.0 °C. Readings marked invalid (BTMS-SYS-504) shall not trigger this shutdown.
 <<<
 RATIONALE: >>>
-80 °C from the group's earlier requirement 'Thermal runaways'; above this the cells approach self-heating onset. Same budget split as BTMS-SYS-303. Former model ID BTMS-FR-001.
+Changed in Practical 5: was 'If the temperature of any module exceeds 80 °C, then the BTMS shall disconnect the battery from the high-voltage system within 300 ms.' The start of the 300 ms and the observable output were undefined, and it was open whether a reading above the sensor range (125 °C, BTMS-SYS-504) triggers the shutdown. It does not: a module cannot go from 80 °C or below to above 125 °C within one 10 ms sample, so a valid reading above 80.0 °C always comes first and the latch of BTMS-SYS-310 keeps the battery disconnected; a jump straight to out-of-range is a sensor fault (BTMS-HW-204). 80 °C from the group's earlier requirement 'Thermal runaways'; above this the cells approach self-heating onset. Same budget split as BTMS-SYS-303. Former model ID BTMS-FR-001.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -601,10 +601,10 @@ RELATIONS:
 UID: BTMS-SYS-306
 TITLE: Overtemperature warning
 STATEMENT: >>>
-When the maximum module temperature exceeds 60 °C, the Thermal Runaways block shall set ThermalWarning to 'overtemperature' within 100 ms.
+While no thermal runaway is detected, when the maximum module temperature exceeds 60.0 °C, the Thermal Runaways block shall set ThermalWarning to 'overtemperature' within 100 ms.
 <<<
 RATIONALE: >>>
-60 °C from the group's earlier requirement 'Cooldown request'; gives the driver time to stop before 80 °C is reached.
+Changed in Practical 5: was 'When the maximum module temperature exceeds 60 °C, the Thermal Runaways block shall set ThermalWarning to 'overtemperature' within 100 ms.' Above 80 °C it conflicted with BTMS-SYS-305 ('runaway'). 60 °C from the group's earlier requirement 'Cooldown request'; gives the driver time to stop before 80 °C is reached.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -647,10 +647,10 @@ RELATIONS:
 UID: BTMS-SYS-309
 TITLE: Monitoring lost warning
 STATEMENT: >>>
-If BatteryTemp is invalid for longer than 1 s, then the Thermal Runaways block shall set ThermalWarning to 'monitoring lost'.
+If BatteryTemp is continuously invalid or not received for longer than 1.00 s, then the Thermal Runaways block shall set ThermalWarning to 'monitoring lost' within 100 ms.
 <<<
 RATIONALE: >>>
-Without temperature data thermal runaway cannot be detected; the driver must know that the protection is unavailable.
+Changed in Practical 5: was 'If BatteryTemp is invalid for longer than 1 s, then the Thermal Runaways block shall set ThermalWarning to 'monitoring lost'.' It had no reaction time, did not say 'continuously' and did not cover a missing BatteryTemp message. Without temperature data thermal runaway cannot be detected; the driver must know that the protection is unavailable.
 <<<
 VERIFICATION: Test
 RELATIONS:
@@ -728,6 +728,34 @@ VERIFICATION: Test
 RELATIONS:
 - TYPE: Parent
   VALUE: BTMS-SYS-311
+
+[REQUIREMENT]
+UID: BTMS-SYS-315
+TITLE: Overtemperature warning end
+STATEMENT: >>>
+When the maximum module temperature falls below 55.0 °C, the Thermal Runaways block shall change ThermalWarning from 'overtemperature' to 'none' within 100 ms.
+<<<
+RATIONALE: >>>
+Added in Practical 5: BTMS-SYS-306 had no end condition, so no pass criterion could be written for a falling temperature. The 5 K hysteresis below the 60 °C threshold keeps the warning from toggling with sensor noise (BTMS-HW-201) and the ±1 °C accuracy (BTMS-SYS-502).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-104
+
+[REQUIREMENT]
+UID: BTMS-SYS-316
+TITLE: Monitoring lost warning end
+STATEMENT: >>>
+If BatteryTemp has been continuously valid for longer than 1.00 s after ThermalWarning was set to 'monitoring lost', then the Thermal Runaways block shall withdraw 'monitoring lost' from ThermalWarning within 100 ms.
+<<<
+RATIONALE: >>>
+Added in Practical 5: BTMS-SYS-309 did not say when the warning ends. The same 1 s as in BTMS-SYS-309 avoids toggling on an intermittent signal. After the warning is withdrawn, ThermalWarning shows the level that BTMS-SYS-305, -306 and -315 give for the current temperatures. The fault stays in the fault memory (BTMS-SYS-601).
+<<<
+VERIFICATION: Test
+RELATIONS:
+- TYPE: Parent
+  VALUE: BTMS-STK-104
 
 [[/SECTION]]
 
